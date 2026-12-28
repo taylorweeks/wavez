@@ -17,14 +17,13 @@ The first time, the app moves itself into **Applications** on a Mac, or into you
 menu and desktop shortcuts, and opens from there. After that it keeps
 itself current: a newer version is downloaded while it's open, and in place the next time you open it.
 
-**Playlists.** Paste a link from Spotify, Apple Music, YouTube, YouTube Music, SoundCloud or Deezer. Spotify only shows the
-first 100 songs of a link. Songs play as 30-second previews from Deezer, whose
+**Playlists.** Paste a link from Spotify, Apple Music, YouTube, YouTube Music, SoundCloud or Deezer. Songs play as 30-second previews from Deezer, whose
 [terms](https://developers.deezer.com/termsofuse) allow private, non-commercial use only.
 
 **Order.** Songs come in a true shuffle: every song in the playlist is as likely as any other, however popular, and none
 repeats until all of them have played, even if you close the game in between.
 
-**Guessing.** Type the title. A near miss is corrected and asks you to submit again to confirm. No list of songs is ever shown.
+**Guessing.** Type the title. Wavez shows the song it takes that to be, misspelled or not, and you submit again to lock it in. No list of songs is ever shown.
 
 **Co-op.** In a solo game, *Co-op: invite people* makes a link. Whoever opens it sees everything, what you're typing included,
 and hears each clip at the same moment. Only you can play and guess.
@@ -50,7 +49,7 @@ the `gh-pages` branch once: that's where duel links open.
 - `page.html` is the whole game. It also works opened in a browser, where only Deezer links can start one.
 - `app.py` is the window, the requests to Deezer, and installing. It uses the web view the computer already has (Edge's on
   Windows, Safari's on a Mac).
-- `sources.py` reads playlist links from other services, with yt-dlp and ytmusicapi. When a service changes and its links stop
+- `sources.py` reads playlist links from other services, with yt-dlp and ytmusicapi, and `spotify_all.py` long Spotify ones. When a service changes and its links stop
   working, raise their versions in `requirements.txt`.
 - `updates.py` keeps the installed app current from this repository's releases; `check_update.py` checks that it does.
 - `self_test.py` plays a round in the built app. Try it with `python app.py --self-test result.json`.

@@ -20,7 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 LINKS = ("https://music.youtube.com/playlist?list=PLQwVIlKxHM6qv-o99iX9R85og7IzF9YS_",
          "https://soundcloud.com/the-concept-band/sets/the-royal-concept-ep",
          "https://music.apple.com/us/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb",
-         "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M")  # fmt: skip
+         "https://open.spotify.com/playlist/37i9dQZF1DWXRqgorJj26U")  # fmt: skip
 SONGS = [("Marigold Avenue", "The Lantern Club"), ("Paper Boats", "Oda Reyes"), ("Cold Coffee", "Night Bus")]
 
 
@@ -108,6 +108,8 @@ def self_test(out: Path, live: bool = False) -> int:
             if live:
                 for link in LINKS:
                     got = json.loads(app.read_link(link))
+                    if "spotify" in link:  # (a playlist of 200: past the 100 its first page shows)
+                        found["all_of_spotify"] = len(got.get("songs") or []) > 150
                     found[link.split("/")[2]] = got.get("error") or f"{got['title']}: {len(got['songs'])} songs, first {got['songs'][0]}"
             found["errors"] = json.loads(js("JSON.stringify(WAVEZ.errors)"))
             found["clean"] = not found["errors"]
@@ -121,5 +123,5 @@ def self_test(out: Path, live: bool = False) -> int:
 
     app.run_window(run)
     print(out.read_text(encoding="utf-8") if out.exists() else "{}")
-    checks = ("bridge", "only_ours", "fonts", "song_ready", "skips", "reveals", "saves", "link_readers", "online", "opens_right", "clean")
+    checks = ("bridge", "only_ours", "fonts", "song_ready", "skips", "reveals", "saves", "link_readers", "online", "opens_right", "clean", *(["all_of_spotify"] if live else []))
     return 0 if out.exists() and all(found.get(k) for k in checks) else 1

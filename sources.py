@@ -161,13 +161,31 @@ def apple_page(html: str) -> dict[str, Any]:
 
 
 # ---------- Spotify ----------
+def tell(done: int, of: int) -> None:
+    """How far a long read has got (read_link puts this in the window)."""
+
+
 def spotify(link: urllib.parse.SplitResult) -> dict[str, Any]:
-    """From the page Spotify offers for showing a playlist on other sites: public ones only, and only their first songs."""
+    """From the page Spotify offers for showing a playlist on other sites; the rest of a long one from its own (spotify_all.py).
+    Public ones only."""
     if link.hostname in ("spotify.link", "spotify.app.link"):
         link = urllib.parse.urlsplit(landing(link.geturl(), "spotify.link", "spotify.app.link", "open.spotify.com"))
     if not (at := re.search(r"/(playlist|album)/([A-Za-z0-9]{22})(?![A-Za-z0-9])", link.path)):
         raise LinkError("Paste a link to a Spotify playlist or album. Liked Songs has no link: copy them into a playlist first.")
-    return spotify_page(read(f"https://open.spotify.com/embed/{at[1]}/{at[2]}", "open.spotify.com"))
+    got = spotify_page(read(f"https://open.spotify.com/embed/{at[1]}/{at[2]}", "open.spotify.com"))
+    if at[1] == "playlist" and len(got["songs"]) in (50, 100):  # (as many as that page ever shows)
+        from spotify_all import every_song
+
+        try:
+            songs = every_song(at[2], MOST, tell)
+        except Exception as exc:
+            print(f"Spotify's page: {exc!r}")
+            songs = []
+        if len(songs) >= len(got["songs"]):
+            got["songs"] = songs
+        else:
+            got["note"] = f"Only the first {len(got['songs'])} songs of this playlist could be read. Paste the link again to retry."
+    return got
 
 
 def spotify_page(html: str) -> dict[str, Any]:
@@ -179,10 +197,7 @@ def spotify_page(html: str) -> dict[str, Any]:
             title = title or str(d.get("name") or name or "")
         if str(d.get("uri")).startswith("spotify:track:") and isinstance(name, str) and name and isinstance(by, str):
             songs.append({"title": name, "artist": re.sub(r"\s+", " ", by).strip()})
-    got: dict[str, Any] = {"title": title or "Spotify playlist", "songs": songs[:MOST]}
-    if len(songs) in (50, 100):  # (as many as that page ever shows)
-        got["note"] = f"Spotify only shows the first {len(songs)} songs from a link. To play all of a longer one, copy it to YouTube Music or Deezer and paste that link."
-    return got
+    return {"title": title or "Spotify playlist", "songs": songs[:MOST]}
 
 
 # ---------- pages ----------

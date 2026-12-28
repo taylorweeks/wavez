@@ -42,13 +42,13 @@ header{display:flex;align-items:center;gap:18px;min-height:64px}
 main{flex:1 0 auto;width:100%;max-width:520px;margin:0 auto;padding-block:8px 32px;display:grid;align-content:center}
 main>section{display:grid;gap:22px}
 
-.btn{min-height:48px;padding:0 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font-weight:600;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:var(--soft)}
+.btn{min-height:48px;padding:0 22px;border:1px solid var(--soft);border-radius:14px;background:var(--panel);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
 .btn.main{background:var(--go);border-color:var(--go);color:var(--on-go);font-weight:800}
 .btn.main:hover{filter:brightness(1.06)}
 .btn:disabled{opacity:.45;cursor:default}
-.link{border:0;background:none;padding:0;min-height:44px;color:var(--soft);cursor:pointer;text-align:inherit}
-.link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.link{min-height:46px;padding:0 20px;border:1px solid var(--soft);border-radius:14px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+.link:hover{border-color:var(--ink)}
 input[type=text],input[type=search],textarea,.players select{width:100%;min-height:50px;padding:10px 16px;font-size:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 input:focus,textarea:focus{outline:0;border-color:var(--go-text)}
 input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
@@ -57,13 +57,16 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 .msg{font-size:15px;color:var(--soft)}.msg:empty{position:absolute}.err{color:var(--bad)}
 
 /* game */
-.what{display:flex;align-items:baseline;gap:16px}.what .link{flex:none;white-space:nowrap}
-#line1{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+.what{display:flex;align-items:center;gap:14px}
+#change{display:flex;align-items:center;gap:6px;flex:none;min-height:46px;padding:0 18px 0 12px;border:1px solid var(--soft);border-radius:14px;background:var(--panel);font-weight:600;cursor:pointer}#change:hover{border-color:var(--ink)}
+#change svg,#partyOpen svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#line1{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto}
 .bar{display:flex;gap:4px;height:12px}
+.secs{display:flex;gap:4px;margin-top:8px;font-size:15px;color:var(--soft);text-align:center;font-variant-numeric:tabular-nums}.secs .now,.secs .hit{color:var(--go-text);font-size:22px;font-weight:800;line-height:1.05}.secs .miss,.secs .skip{color:var(--bad)}
 .bar i{position:relative;overflow:hidden;border-radius:4px;background:var(--seg)}
 .bar i:first-child{border-radius:6px 4px 4px 6px}.bar i:last-child{border-radius:4px 6px 6px 4px}
 .bar i::after{content:"";position:absolute;inset:0;background:var(--go);transform:scaleX(var(--p,0));transform-origin:left}
-.bar .now,.bar .skip,.bar .open{background:var(--go-soft)}.bar .miss{background:var(--bad)}.bar .hit{background:var(--go)}
+.bar .now{background:var(--go-soft)}.bar .miss,.bar .skip{background:var(--bad)}.bar .hit{background:var(--go)}
 .playbox{display:grid;justify-items:center;gap:12px;padding-block:14px 6px}
 #play{display:grid;place-items:center;width:128px;height:128px;border:0;border-radius:50%;background:var(--go);color:var(--on-go);cursor:pointer;transition:transform .12s}
 #play:hover{transform:scale(1.03)}#play:active{transform:scale(.97)}#play:disabled{opacity:.35;transform:none;cursor:default}
@@ -74,7 +77,7 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 .field{position:relative;flex:1}
 #fix{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 10px);z-index:5;width:max-content;max-width:100%;padding:12px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-align:center;overflow-wrap:anywhere;color:var(--soft)}
 #fix b{color:var(--go-text)}#fix small{display:block;margin-top:2px;font-size:14px}
-#guessForm{display:grid;gap:4px}#giveUp{justify-self:center;text-align:center}
+#guessForm{display:grid;gap:14px}#giveUp{justify-self:center;text-align:center}
 .lines{list-style:none;margin:0;padding:0;font-size:15px}.lines:empty{display:none}
 .lines li{display:flex;gap:14px;padding:7px 0;border-top:1px solid var(--line)}
 .lines .len{width:36px;color:var(--soft);font-variant-numeric:tabular-nums}
@@ -84,9 +87,8 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 .result{display:grid;grid-template-columns:88px 1fr;gap:16px;align-items:center}
 .result img{width:88px;height:88px;border-radius:12px;object-fit:cover;background:var(--seg)}
 .result h2{font-size:22px;line-height:1.2;overflow-wrap:anywhere}
-.result>.row,.result>a{grid-column:1/-1}.result .btn{flex:1}
+.result>.row{grid-column:1/-1}.result .btn{flex:1}
 .verdict{color:var(--go-text);font-size:15px;font-weight:600}.verdict.no{color:var(--bad)}
-#rLink{font-size:15px;color:var(--soft);justify-self:center}
 
 /* duel */
 .calls{text-align:center;padding-block:14px}
@@ -121,7 +123,8 @@ input[type=range]{width:96px;accent-color:var(--go-text)}
 .opts select{min-height:36px;font-size:16px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
 select option{background:light-dark(#fff,#161b17)}
 #controls{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
-.party{text-align:center;font-size:15px}.party p{margin-top:8px;overflow-wrap:anywhere}
+#partyOpen{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:10px 20px;border:2px solid var(--go-text);border-radius:16px;background:none;color:var(--go-text);font-weight:800;font-size:18px;line-height:1.3;text-align:left;cursor:pointer}#partyOpen:hover{background:var(--panel)}#partyOpen svg{width:28px;height:28px}#partyOpen small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
+#partyOn{display:grid;gap:10px;padding:16px;border:2px solid var(--go-text);border-radius:16px;font-size:15px}#partyOn b{color:var(--go-text);font-size:18px}.party p{overflow-wrap:anywhere}.party .link{justify-self:start}
 
 /* choosing */
 h1{font-size:clamp(28px,6vw,36px);line-height:1.1;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
@@ -137,7 +140,7 @@ h1{font-size:clamp(28px,6vw,36px);line-height:1.1;font-weight:800;letter-spacing
 .quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--soft)}
 .quick button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quick button:hover{border-color:var(--soft)}
-#update{display:block;margin:0 auto 4px;color:var(--go-text);text-align:center}
+#update{display:block;margin:0 auto;border-color:var(--go-text);color:var(--go-text)}
 footer{padding-block:8px 16px;font-size:14px;color:var(--soft);text-align:center}
 @media(hover:none){.opts .volume{display:none}}
 @media(max-width:480px){#sSolved{display:none}header{gap:14px}main>section{gap:18px}.players{grid-template-columns:1fr 1fr}main{align-content:start}}
@@ -162,8 +165,16 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
 
 <main>
   <section id="card" aria-label="Game" hidden>
-    <div class="what"><span id="line1"></span><button type="button" class="link" id="change">Change playlist</button></div>
-    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="what"><button type="button" id="change"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="changeText">Back</span></button><span id="line1"></span></div>
+    <div class="party" id="party" hidden>
+      <button type="button" id="partyOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M18.500 8v6M15.500 11h6"/></svg><span>Play co-op<small>Send a link. They hear every clip with you.</small></span></button>
+      <div id="partyOn" hidden>
+        <b>Co-op is on</b>
+        <div class="row"><input type="text" id="partyLink" readonly aria-label="Link for people to join"><button type="button" class="btn main" id="partyCopy">Copy link</button></div>
+        <p id="partyWho" role="status"></p><button type="button" class="link" id="partyStop">Stop co-op</button>
+      </div>
+    </div>
+    <div class="track"><div class="bar" id="bar" aria-hidden="true"></div><div class="secs" id="barSecs"></div></div>
     <div class="playbox" id="playbox">
       <button type="button" id="play" aria-labelledby="playText"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M5 2.500 17 10 5 17.500Z"/></svg></button>
       <span id="playText">Play</span>
@@ -186,7 +197,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
     <form id="guessForm" autocomplete="off">
       <div class="row">
         <div class="field">
-          <p id="fix" role="status" hidden><span><span id="fixFrom"></span> → <b id="fixTo"></b></span><small>Submit again to confirm, or edit</small></p>
+          <p id="fix" role="status" hidden><span id="fixFrom"></span><b id="fixTo"></b><span id="fixBy"></span><small>Submit again to lock it in, or edit</small></p>
           <input type="text" id="guess" aria-label="What song is it?" placeholder="Song title" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
         </div>
         <button type="button" class="btn" id="skip">Skip</button>
@@ -198,7 +209,6 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <img id="rArt" alt="">
       <div><p class="verdict" id="rVerdict"></p><h2 id="rTitle"></h2><p class="soft" id="rArtist"></p></div>
       <div class="row"><button type="button" class="btn main" id="next">Next song</button><button type="button" class="btn" id="challenge" hidden>Copy challenge link</button></div>
-      <a id="rLink" target="_blank" rel="noopener">Hear the whole song on Deezer</a>
     </div>
     <p class="msg" id="msg" role="status"></p>
     <ol class="lines" id="lines" aria-label="Your guesses"></ol>
@@ -206,14 +216,6 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <div class="opts">
         <span id="count"></span>
         <label class="volume">Volume <input type="range" id="vol" min="0" max="1" step="0.01"></label>
-        <label id="firstBox">Start at <select id="first"><option value="0">0.1s</option><option value="1">0.5s</option><option value="2">1s</option><option value="3">2s</option></select></label>
-      </div>
-      <div class="party" id="party" hidden>
-        <button type="button" class="link" id="partyOpen">Co-op: invite people</button>
-        <div id="partyOn" hidden>
-          <div class="row"><input type="text" id="partyLink" readonly aria-label="Link for people to listen along"><button type="button" class="btn main" id="partyCopy">Copy link</button></div>
-          <p id="partyWho" role="status"></p><button type="button" class="link" id="partyStop">Stop co-op</button>
-        </div>
       </div>
     </div>
   </section>
@@ -231,7 +233,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <p id="works"></p>
     </form>
     <p class="msg" id="findMsg" role="status"></p>
-    <p class="soft" id="howSolo">You hear a tenth of a second. Every miss or skip lets you hear a little more, up to 15 seconds. Once a song is up, you can invite people to play co-op.</p>
+    <p class="soft" id="howSolo">You hear a tenth of a second. Every miss or skip lets you hear a little more, up to 15 seconds. Play alone, or send friends a link to hear it with you.</p>
     <div class="players" id="players" hidden>
       <div class="modes two" role="radiogroup" aria-label="Where everyone is">
         <label><input type="radio" name="place" value="local"><span>Local</span></label>
@@ -270,7 +272,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
     <button type="button" class="link" id="joinNo">Play my own game instead</button>
   </section>
 </main>
-<footer><button type="button" class="link" id="update" hidden>A new version is ready. Restart to get it</button><span>Song previews come from Deezer.</span></footer>
+<footer><button type="button" class="link" id="update" hidden>A new version is ready. Restart to get it</button></footer>
 
 <script>
 'use strict';
@@ -294,7 +296,7 @@ const APP = window.WAVEZ || null;   // {saved}
 const bridge = APP && new Promise(ok => { if (window.pywebview?.api?.deezer) ok(window.pywebview.api); else addEventListener('pywebviewready', () => ok(window.pywebview.api)); });
 
 /* ---------- saved on this device ---------- */
-let saved = {vol: 0.8, first: 0, streak: 0, best: 0, recent: [], heard: {}, mode: 'solo', name: '', duel: {place: 'local', style: 'buzz', say: false, watch: false, goal: 5, clip: 10, secs: 5, think: 20}};
+let saved = {vol: 0.8, streak: 0, best: 0, recent: [], heard: {}, mode: 'solo', name: '', duel: {place: 'local', style: 'buzz', say: false, watch: false, goal: 5, clip: 10, secs: 5, think: 20}};
 try { const kept = APP ? APP.saved : JSON.parse(localStorage.getItem('wavez') || '{}'); saved = {...saved, ...kept, duel: {...saved.duel, ...kept.duel}}; } catch {}
 let saving = 0;
 const save = () => {
@@ -516,7 +518,7 @@ async function nextRound() {
     if (r.wrapped && g.id) delete saved.heard[g.id];
     heard(g, r.song); const n = r.song.dead ? 0 : (saved.heard[g.id] || []).length, dead = g.pool.filter(s => s.dead).length;
     $('count').textContent = `Song ${n || g.played + 1} of ${g.pool.length - dead}` + (dead ? `, ${dead} not on Deezer` : '');
-    g.round = {...r, first: saved.first, stage: saved.first, log: [], over: false, d: g.duel && freshDuel('load')};
+    g.round = {...r, first: 0, stage: 0, log: [], over: false, d: g.duel && freshDuel('load')};
     g.n = (g.n || 0) + 1; if (g.duel) { g.round.loadBy = performance.now() + 15000; for (const x of net.guests) netLoad(x); } for (const e of listeners()) partyLoad(e);
     say(r.wrapped && g.played ? 'That was the whole playlist. Starting over in a new order.' : g.note || ''); g.note = '';
     draw(); queueUp(g);
@@ -591,7 +593,6 @@ function reveal(verdict, won) {
   $('rVerdict').className = 'verdict' + (won ? '' : ' no');
   $('rTitle').textContent = song.title; $('rArtist').textContent = song.artist || track.artist?.name || '';
   const art = https(track.album?.cover_medium || track.album?.cover); $('rArt').hidden = !art; if (art) $('rArt').src = art;
-  const link = https(track.link); $('rLink').hidden = !link; if (link) $('rLink').href = link;
   $('challenge').hidden = !(G.link && song.id && !APP && location.protocol.startsWith('http')); $('challenge').textContent = 'Copy challenge link';
   $('guessForm').hidden = true; $('result').hidden = false;
   draw(); if (!listening()) play(); $('next').focus({preventScroll: true});
@@ -661,7 +662,7 @@ setInterval(() => {   // the bar that runs down, and what happens when it's empt
   if (d.phase !== 'listen') $('nowSmall').textContent = smallText(d, Math.max(0, Math.ceil(left)));
   if (left <= 0 && myTurn(d) && !d.flushed) {   // out of time: what's there so far counts
     d.flushed = true;
-    if (way() === 'type') { const got = closest($('guess').value); if (got) return duelGuess(got.song); }
+    if (way() === 'type') { const text = $('guess').value.trim(); if (text) return duelGuess(fix?.song || closest(text)?.song || {title: text, artist: ''}); }
     else if (way() === 'mic' && rec) { const mine = rec; setTimeout(() => mine.finish(), 1200); }
   }
   if (guest() || left > (G.duel.say && !d.check ? -2.2 : (d.phase === 'guess' || (d.phase === 'answer' && d.who)) ? -.8 : 0)) return;
@@ -790,7 +791,7 @@ function duelGuess(song) {   // null: passed
   const d = duel(), i = seat(); if (!d) return;
   if (d.phase === 'answer' ? d.who !== i : d.phase !== 'guess' || d.in[i] || d.sit[i]) return;
   emptyGuess();
-  if (guest()) { tellPeer({k: 'guess', n: G.n, seg: d.seg, i: song ? G.pool.indexOf(song) : -1}); if (d.phase === 'guess') d.in[i] = true; else d.sent = true; return draw(); }
+  if (guest()) { tellPeer({k: 'guess', n: G.n, seg: d.seg, i: song ? G.pool.indexOf(song) : -1, title: song?.title, artist: song?.artist}); if (d.phase === 'guess') d.in[i] = true; else d.sent = true; return draw(); }
   answered(i, song);
 }
 function answered(i, song) {
@@ -846,7 +847,7 @@ function drawDuel() {
   $('clipBox').hidden = !(!turns() && !guest() && d?.phase === 'ready' && !alone); if (document.activeElement !== $('clip')) $('clip').value = G.duel.clip;
   $('now').hidden = !alone && d?.phase === 'over';
   $('nowBar').hidden = alone || !(d?.due || d?.phase === 'listen');
-  $('bar').hidden = !turns(); if (turns()) drawBar(0, STAGES.map((_, n) => !d || d.phase === 'over' ? '' : n < d.stage ? 'skip' : n === d.stage ? 'now' : ''));
+  $('bar').parentNode.hidden = !turns(); if (turns()) drawBar(0, STAGES.map((_, n) => !d || d.phase === 'over' ? '' : n < d.stage ? 'skip' : n === d.stage ? 'now' : ''));
   $('lines').replaceChildren(...(d?.lines || []).map(l => el('li', {className: l.hit ? 'hit' : 'miss'}, ...(l.t ? [el('span', {className: 'len', textContent: l.t})] : []), el('span', {className: 'txt', textContent: `${nameOf(l.i)}: ${l.what}`}))));
   if (alone) {
     $('nowBig').textContent = guest() ? 'Connection lost' : !net?.link ? 'Making your link' : net.guests.length ? 'One more player' : 'Invite players';
@@ -941,7 +942,7 @@ function hostHears(g, m) {
   else if (m.k === 'buzz') buzzed(g.i, m.seg, +m.at || 0);
   else if (m.k === 'check') checking(g.i);
   else if (m.k === 'mark') marked(g.i, m.had === true);
-  else if (m.k === 'guess' && m.seg === d.seg && (d.phase === 'guess' || (d.phase === 'answer' && d.who === g.i))) answered(g.i, G.pool[m.i] || null);
+  else if (m.k === 'guess' && m.seg === d.seg && (d.phase === 'guess' || (d.phase === 'answer' && d.who === g.i))) answered(g.i, G.pool[m.i] || (m.title ? {title: short(m.title, 300), artist: short(m.artist, 300)} : null));
 }
 function netGone() {   // a guest's or listener's connection
   net.gone = true; stop(); const d = duel(); if (d && d.phase !== 'over') { d.run = null; d.phase = 'load'; d.due = 0; }
@@ -1116,7 +1117,7 @@ async function earHears(m) {   // the listener's side
     return;
   }
   const r = g.round; if (!r || m.n !== g.n) return;
-  if (m.k === 'typing') { $('guess').value = short(m.text, 200); $('fix').hidden = !Array.isArray(m.fix); if (Array.isArray(m.fix)) { $('fixFrom').textContent = short(m.fix[0], 200); $('fixTo').textContent = short(m.fix[1], 200); } return; }
+  if (m.k === 'typing') { $('guess').value = short(m.text, 200); $('fix').hidden = !Array.isArray(m.fix); if (Array.isArray(m.fix)) ['fixFrom', 'fixTo', 'fixBy'].forEach((id, n) => $(id).textContent = short(m.fix[n], 300)); return; }
   if (m.k === 'step') { stop(); step(r); $('guess').value = ''; $('fix').hidden = true; draw(); }
   else if (m.k === 'stop') stop();
   else if (m.k === 'play') {
@@ -1169,25 +1170,30 @@ function drawPlay() {
 }
 function drawGuess() {   // one button beside the box: Guess once something's typed, else Skip
   const typed = !!$('guess').value.trim() || !!G?.duel;
-  $('submit').hidden = !typed || listening(); $('skip').hidden = typed || listening();
+  $('submit').textContent = fix ? 'Lock in' : 'Guess'; $('submit').hidden = !typed || listening(); $('skip').hidden = typed || listening();
 }
 function drawBar(first, kinds) {   // (changed in place: it may be filling)
-  const bar = $('bar'); while (bar.children.length > kinds.length) bar.lastChild.remove();
-  kinds.forEach((k, i) => { const seg = bar.children[i] || bar.appendChild(el('i')); seg.className = k; seg.style.flex = Math.sqrt(STAGES[first + i] - (i ? STAGES[first + i - 1] : 0)); });
+  for (const id of ['bar', 'barSecs']) {
+    const row = $(id); while (row.children.length > kinds.length) row.lastChild.remove();
+    kinds.forEach((k, i) => {
+      const seg = row.children[i] || row.appendChild(el(id === 'bar' ? 'i' : 'span')); seg.className = k;
+      seg.style.flex = `${Math.sqrt(STAGES[first + i] - (i ? STAGES[first + i - 1] : 0))} 0 34px`; if (id === 'barSecs') seg.textContent = STAGES[first + i] + 's';
+    });
+  }
 }
 // The bar's parts are the stretches between clip lengths, each filled as the sound passes through it
 function fillBar(first, secs) {
   [...$('bar').children].forEach((seg, i) => { const from = i ? STAGES[first + i - 1] : 0; seg.style.setProperty('--p', Math.min(1, Math.max(0, (secs - from) / (STAGES[first + i] - from)))); });
 }
 function draw() {
-  const r = G?.round, first = r ? r.first : saved.first;
+  const r = G?.round, first = r ? r.first : 0;
   $('sStreak').replaceChildren('Streak ', el('b', {textContent: listening() ? G?.streak || 0 : saved.streak}));
   $('sBest').replaceChildren('Best ', el('b', {textContent: listening() ? G?.best || 0 : saved.best}));
   $('sStreak').hidden = $('sBest').hidden = !!G?.duel;
   $('sSolved').hidden = !G?.played || !!G.duel;
   if (G) $('sSolved').replaceChildren('Solved ', el('b', {textContent: `${G.won} of ${G.played}`}));
   if (!G) return;
-  $('firstBox').hidden = !!G.duel; $('bar').hidden = false; if (!G.duel) $('buzzer').hidden = $('clipBox').hidden = $('saying').hidden = $('micOn').hidden = true; $('guess').readOnly = listening(); $('guess').placeholder = listening() ? `What ${G.host} types shows up here` : 'Song title'; $('giveUp').hidden = listening(); if (listening()) { $('firstBox').hidden = true; $('guessForm').hidden = !r || r.over; }
+  $('bar').parentNode.hidden = false; if (!G.duel) $('buzzer').hidden = $('clipBox').hidden = $('saying').hidden = $('micOn').hidden = true; $('guess').readOnly = listening(); $('guess').placeholder = listening() ? `What ${G.host} types shows up here` : 'Song title'; $('giveUp').hidden = listening(); if (listening()) $('guessForm').hidden = !r || r.over;
   drawParty(); $('buzzers').hidden = !G.duel; $('now').hidden = !G.duel;
   if (G.duel) drawDuel();
   else {
@@ -1205,13 +1211,13 @@ function show(view) {   // pick | join | game
   const game = view === 'game';
   document.body.classList.toggle('game', game); document.body.classList.toggle('dueling', game && !!G?.duel);
   $('pick').hidden = view !== 'pick'; $('join').hidden = view !== 'join';
-  $('card').hidden = $('controls').hidden = $('change').hidden = !game; $('change').textContent = away() ? 'Leave' : 'Change playlist';
+  $('card').hidden = $('controls').hidden = $('change').hidden = !game; $('changeText').textContent = away() ? 'Leave' : 'Back';
   if (!game) { stop(); G = null; drawQuick(); $('joinGo').disabled = false; tell('joinMsg', ''); }
   if (view === 'pick') try { history.replaceState(null, '', location.pathname + location.search); } catch {}
   draw(); scrollTo(0, 0);
 }
 
-/* ---------- guess box: no list of songs, as that gives them away. A near miss is corrected instead, and said again to confirm ----------
+/* ---------- guess box: no list of songs, as that gives them away. What was typed is matched to one, shown, and submitted again ----------
    What it corrects to depends only on what was typed and what's in the playlist, never on which song is playing. */
 function edits(a, b) {   // letters added, dropped, changed or swapped to get from one to the other
   let before = [], last = Array.from({length: b.length + 1}, (_, i) => i);
@@ -1226,10 +1232,10 @@ function edits(a, b) {   // letters added, dropped, changed or swapped to get fr
   return last[b.length];
 }
 const squash = s => norm(s).replace(/^(the|a|an) (?=.)/, '').replace(/ /g, '');
-function closest(text) {   // {song, sure (0 to 1)}, or null when nothing in the playlist is like it
-  const typed = norm(text), q = squash(text), words = typed.split(' '); if (!q || !G) return null;
+function closest(text, among = G?.pool) {   // {song, sure (0 to 1)}, or null when none of them is like it
+  const typed = norm(text), q = squash(text), words = typed.split(' '); if (!q || !among) return null;
   let best = null;
-  for (const song of G.pool) {
+  for (const song of among) {
     const full = norm(song.title), short = key(song), by = norm(song.artist);
     let sure = 0;
     for (const t of new Set([full, short, by && `${short} ${by}`, by && `${by} ${short}`])) {
@@ -1245,21 +1251,33 @@ function closest(text) {   // {song, sure (0 to 1)}, or null when nothing in the
   }
   return best && best.sure >= .64 ? best : null;
 }
-let fix = null;   // a correction waiting to be confirmed: {song, text}
-function clearFix() { fix = null; $('fix').hidden = true; }
+// Any song there is can be guessed, not only the playlist's. Deezer knows them; when it can't be asked, what was typed stands as it is.
+// The playlist's own comes first when both fit about as well. (Same as above: which song is playing plays no part.)
+async function meant(text) {
+  const here = closest(text); if (here?.sure === 1) return here.song;
+  let found = [];
+  try { found = (await Promise.race([deezer('search', {q: text, limit: 25}), wait(2500).then(() => ({}))])).data || []; } catch {}
+  const songs = found.map(t => ({title: bare(t.title), artist: t.artist?.name || ''})), out = closest(text, songs);
+  if (here && here.sure >= (out?.sure || 0) - .08) return here.song;
+  return out?.song || songs[0] || here?.song || {title: text, artist: ''};
+}
+let asking = 0, fix = null;   // a correction waiting to be confirmed: {song, text}
+function clearFix() { fix = null; asking++; $('fix').hidden = true; }
+function showFix(from, to, by) { $('fixFrom').textContent = from ? `“${from}” → ` : ''; $('fixTo').textContent = `“${to}”`; $('fixBy').textContent = by ? ` ${by}` : ''; $('fix').hidden = false; }
 function emptyGuess() { $('guess').value = ''; clearFix(); drawGuess(); mirror(); }
-const mirror = () => { if (listeners().length && G?.round && !G.duel) tellAll({k: 'typing', n: G.n, text: $('guess').value, fix: fix ? [$('fixFrom').textContent, $('fixTo').textContent] : null}); };
+const mirror = () => { if (listeners().length && G?.round && !G.duel) tellAll({k: 'typing', n: G.n, text: $('guess').value, fix: fix ? ['fixFrom', 'fixTo', 'fixBy'].map(id => $(id).textContent) : null}); };
 $('guess').oninput = () => { clearFix(); drawGuess(); mirror(); if (!duel()) say(''); };
-$('guessForm').onsubmit = e => {
-  e.preventDefault(); if (!G?.round) return;
-  const text = $('guess').value.trim();
+$('guessForm').onsubmit = async e => {
+  e.preventDefault(); const r = G?.round; if (!r) return;
+  const text = $('guess').value.trim(), mine = ++asking;
   if (fix && text === fix.text) return attempt({song: fix.song});
   if (!text) { say('Type a song title first.', true); return $('guess').focus(); }
-  const got = closest(text);
-  if (!got) { say('Nothing in this playlist is like that. Check the spelling. It didn’t cost you a guess.', true); return $('guess').focus(); }
-  if (got.sure === 1 || (duel()?.phase === 'answer' && got.sure >= .8)) return attempt({song: got.song});   // (no time to confirm a slip while the buzzer runs)
-  say(''); fix = {song: got.song, text: bare(got.song.title)};
-  $('fixFrom').textContent = `“${text}”`; $('fixTo').textContent = `“${fix.text}”`; $('fix').hidden = false; $('guess').value = fix.text; drawGuess(); mirror(); $('guess').focus();
+  const song = await meant(text);
+  if (mine !== asking || G?.round !== r || $('guess').value.trim() !== text) return;   // (moved on, or typed more)
+  say(''); fix = {song, text: bare(song.title)};
+  // Everyone in the playlist with a song by that title: it can't be told which one was meant, nor should it be given away
+  const by = [...new Set([song, ...G.pool.filter(x => key(x) === key(song))].map(x => x.artist).filter(Boolean))];
+  showFix(squash(text) === squash(fix.text) ? '' : text, fix.text, by.slice(0, 3).join(' or ')); $('guess').value = fix.text; drawGuess(); mirror(); $('guess').focus();
 };
 
 /* ---------- saying it: the browser writes down what it hears, and that's corrected the same way ---------- */
@@ -1267,7 +1285,7 @@ const Hearing = window.SpeechRecognition || window.webkitSpeechRecognition;
 let hears = !!Hearing && !APP, micOn = false, rec = null;   // (an app's window has no such thing)
 function listen(done) {   // done(song or null, the words), once
   const mine = rec = new Hearing(); let words = '', ended = false, guess = null;
-  const end = () => { if (ended) return; ended = true; if (rec === mine) rec = null; try { mine.stop(); } catch {} done(guess, words); };
+  const end = () => { if (ended) return; ended = true; if (rec === mine) rec = null; try { mine.stop(); } catch {} done(guess || (words ? {title: words, artist: ''} : null), words); };
   Object.assign(mine, {lang: navigator.language || 'en-US', interimResults: true, continuous: true, maxAlternatives: 5, finish: end, drop: () => { ended = true; if (rec === mine) rec = null; try { mine.abort(); } catch {} }});
   mine.onresult = e => {
     let best = null, final = false;
@@ -1305,11 +1323,6 @@ $('challenge').onclick = async () => {
 };
 $('vol').value = saved.vol; master.gain.value = saved.vol ** 2;
 $('vol').oninput = () => { saved.vol = +$('vol').value; master.gain.value = saved.vol ** 2; if (live?.tag) live.tag.volume = saved.vol; save(); };
-$('first').value = saved.first;
-$('first').onchange = () => {
-  saved.first = +$('first').value; save();
-  const r = G?.round; if (r && !r.over && !r.log.length) { stop(); r.first = r.stage = saved.first; tellStep(); draw(); } else say('Applies from the next song.');
-};
 document.addEventListener('keydown', e => {
   const d = duel(), i = e.code === 'Space' ? seat() : -1;
   if (d && i >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -1328,6 +1341,7 @@ function drawQuick() {
   $('quick').replaceChildren(el('span', {textContent: 'Recent'}), ...saved.recent.map(p => el('button', {type: 'button', textContent: p.title, onclick: () => p.link ? openLink(p.link) : openPlaylist(p.id)})));
 }
 let busy = 0;
+window.linkProgress = (done, of) => { if ($('findMsg').textContent.startsWith('Reading')) tell('findMsg', `Reading the playlist, ${done} of ${of} songs`); };
 async function openLink(url) {   // the app reads other services' playlists (sources.py)
   const me = ++busy; tell('findMsg', 'Reading the playlist…');
   let got; try { got = JSON.parse(await (await bridge).read_link(url)); } catch { got = {error: 'Couldn’t read that playlist. Try again.'}; }
