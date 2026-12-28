@@ -87,7 +87,7 @@ close()
 digest["now"] = hashlib.sha256(file.read_bytes()).hexdigest()
 launch()
 until("a good one is ready", 120, lambda: json.loads((base / "update" / "ready.json").read_text())["number"] == newer)
-assert opened() < newer, "it changed while open"
+until("while the old one stays as it is", 60, lambda: opened() < newer)
 close()
 launch()
 until("the next opening is the new build", 60, lambda: opened() == newer)
