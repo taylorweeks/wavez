@@ -86,7 +86,7 @@ def self_test(out: Path, live: bool = False) -> int:
     def run() -> None:
         try:
             found["bridge"] = bool(wait("!!(window.pywebview && pywebview.api && pywebview.api.deezer)"))
-            found["only_ours"] = wait("Object.keys(pywebview.api).sort().join()") == "deezer,preview,read_link,save"
+            found["only_ours"] = wait("Object.keys(pywebview.api).sort().join()") == "deezer,preview,read_link,restart,save"
             found["fonts"] = bool(wait("document.fonts.check('20px \"Rethink Sans\"') && document.fonts.size >= 3"))
             found["opens_right"] = js("document.getElementById('card').hidden && document.getElementById('controls').hidden && !document.getElementById('pick').hidden")
             words = "https://www.deezer.com/playlist/" + ("3155776842" if live else "1234567")

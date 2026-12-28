@@ -22,7 +22,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      - run: pyinstaller --onefile --windowed --name Wavez --icon Wavez.ico --hidden-import self_test --collect-data ytmusicapi --add-data "page.html;." --add-data "peerjs.min.js;." --add-data "icon.png;." --add-data "fonts;fonts" app.py
+      - run: python -c "import json;json.dump({'number':${{ github.run_number }}},open('build.json','w'))"
+      - run: pyinstaller --onefile --windowed --name Wavez --icon Wavez.ico --hidden-import self_test --collect-data ytmusicapi --add-data "page.html;." --add-data "peerjs.min.js;." --add-data "icon.png;." --add-data "fonts;fonts" --add-data "build.json;." app.py
       # the built app opened for real, and a round played in its window (self_test.py)
       - name: Play a round in the built app
         shell: pwsh
@@ -63,6 +64,18 @@ jobs:
           Get-Process Wavez* | Stop-Process -Force; Start-Sleep 2
           Start-Process $there -ArgumentList "--uninstall", "--quiet"
           Until "it's uninstalled" 40 { -not (Test-Path (Split-Path $there)) -and -not (Test-Path $listed) }
+      # the installed app updating itself, to a build numbered higher (check_update.py)
+      - name: Update itself
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          python -c "import json;json.dump({'number':${{ github.run_number }}+1000},open('build.json','w'))"
+          pyinstaller --distpath dist2 --noconfirm --onefile --windowed --name Wavez --icon Wavez.ico --hidden-import self_test --collect-data ytmusicapi --add-data "page.html;." --add-data "peerjs.min.js;." --add-data "icon.png;." --add-data "fonts;fonts" --add-data "build.json;." app.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item dist\Wavez.exe "$env:RUNNER_TEMP\Wavez.exe"; Start-Process "$env:RUNNER_TEMP\Wavez.exe"
+          Start-Sleep 15; Get-Process Wavez* | Stop-Process -Force; Start-Sleep 2
+          python check_update.py dist2\Wavez.exe $(${{ github.run_number }} + 1000)
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows
@@ -79,7 +92,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      - run: pyinstaller --windowed --name Wavez --icon Wavez.icns --osx-bundle-identifier com.taylorweeks.wavez --hidden-import self_test --collect-data ytmusicapi --add-data "page.html:." --add-data "peerjs.min.js:." --add-data "icon.png:." --add-data "fonts:fonts" app.py
+      - run: python -c "import json;json.dump({'number':${{ github.run_number }}},open('build.json','w'))"
+      - run: pyinstaller --windowed --name Wavez --icon Wavez.icns --osx-bundle-identifier com.taylorweeks.wavez --hidden-import self_test --collect-data ytmusicapi --add-data "page.html:." --add-data "peerjs.min.js:." --add-data "icon.png:." --add-data "fonts:fonts" --add-data "build.json:." app.py
       - name: Play a round in the built app
         timeout-minutes: 5
         run: dist/Wavez.app/Contents/MacOS/Wavez --self-test "$RUNNER_TEMP/test.json"
@@ -105,6 +119,15 @@ jobs:
             sleep 1
           done
           echo "It didn't move into Applications"; ls -la /Applications /Volumes; exit 1
+      # the installed app updating itself, to a build numbered higher (check_update.py)
+      - name: Update itself
+        timeout-minutes: 12
+        run: |
+          python -c "import json;json.dump({'number':${{ github.run_number }}+1000},open('build.json','w'))"
+          pyinstaller --distpath dist2 --noconfirm --windowed --name Wavez --icon Wavez.icns --osx-bundle-identifier com.taylorweeks.wavez --hidden-import self_test --collect-data ytmusicapi --add-data "page.html:." --add-data "peerjs.min.js:." --add-data "icon.png:." --add-data "fonts:fonts" --add-data "build.json:." app.py
+          mkdir newer
+          for i in 1 2 3 4 5; do hdiutil create -volname Wavez -srcfolder dist2/Wavez.app -ov -format UDZO newer/Wavez.dmg && break; sleep 10; done
+          python check_update.py newer/Wavez.dmg $((${{ github.run_number }} + 1000))
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mac

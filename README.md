@@ -14,7 +14,8 @@ Guess the song from a tenth of a second, using a playlist you choose.
   **System Settings → Privacy & Security**, scroll down, click **Open Anyway**.
 
 The first time, the app moves itself into **Applications** on a Mac, or into your programs folder on Windows with Start
-menu and desktop shortcuts, and opens from there. To update, download it again and open it.
+menu and desktop shortcuts, and opens from there. After that it keeps
+itself current: a newer version is downloaded while it's open, and in place the next time you open it.
 
 **Playlists.** Paste a link from Spotify, Apple Music, YouTube, YouTube Music, SoundCloud or Deezer. Spotify only shows the
 first 100 songs of a link. Songs play as 30-second previews from Deezer, whose
@@ -51,6 +52,7 @@ the `gh-pages` branch once: that's where duel links open.
   Windows, Safari's on a Mac).
 - `sources.py` reads playlist links from other services, with yt-dlp and ytmusicapi. When a service changes and its links stop
   working, raise their versions in `requirements.txt`.
+- `updates.py` keeps the installed app current from this repository's releases; `check_update.py` checks that it does.
 - `self_test.py` plays a round in the built app. Try it with `python app.py --self-test result.json`.
 
 Run it with `pip install -r requirements.txt`, then `python app.py`. A push to `main` builds and releases both downloads.

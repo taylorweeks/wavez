@@ -137,6 +137,7 @@ h1{font-size:clamp(28px,6vw,36px);line-height:1.1;font-weight:800;letter-spacing
 .quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--soft)}
 .quick button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quick button:hover{border-color:var(--soft)}
+#update{display:block;margin:0 auto 4px;color:var(--go-text);text-align:center}
 footer{padding-block:8px 16px;font-size:14px;color:var(--soft);text-align:center}
 @media(hover:none){.opts .volume{display:none}}
 @media(max-width:480px){#sSolved{display:none}header{gap:14px}main>section{gap:18px}.players{grid-template-columns:1fr 1fr}main{align-content:start}}
@@ -269,7 +270,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
     <button type="button" class="link" id="joinNo">Play my own game instead</button>
   </section>
 </main>
-<footer>Song previews come from Deezer.</footer>
+<footer><button type="button" class="link" id="update" hidden>A new version is ready. Restart to get it</button><span>Song previews come from Deezer.</span></footer>
 
 <script>
 'use strict';
@@ -1388,6 +1389,10 @@ numberBox('secs', 1, 60, v => { saved.duel[timeKey()] = v; save(); });
 numberBox('goal', 1, 99, v => { saved.duel.goal = v; save(); });
 for (const id of ['name0', 'joinName']) $(id).onfocus = e => e.target.select();
 showMode();
+
+/* ---------- the app says when a newer one is waiting; otherwise the next opening has it ---------- */
+window.updateReady = () => { $('update').hidden = false; };
+$('update').onclick = async () => { $('update').disabled = true; (await bridge)?.restart(); };
 
 /* ---------- start ---------- */
 show.boot = new URLSearchParams(location.hash.slice(1));

@@ -92,7 +92,7 @@ def fetch(url: str, most: int) -> bytes:
     return body
 
 
-# What the page can call (window.pywebview.api): only deezer, preview, read_link and save.
+# What the page can call (window.pywebview.api): only deezer, preview, read_link, restart and save.
 def deezer(path: str, query: str) -> str | None:
     """Deezer's answer as it came (JSON); None when it can't be reached."""
     if not PATHS.fullmatch(path):
@@ -122,6 +122,15 @@ def read_link(url: str) -> str:
     from sources import songs_from
 
     return json.dumps(songs_from(url))
+
+
+def restart() -> None:
+    """Opens the app again, which puts a waiting update in place (updates.py), and closes this one."""
+    import updates
+
+    if (here := updates.program()) and updates.ready():
+        updates.start(here)
+        webview.windows[0].destroy()
 
 
 _saving = threading.Lock()
@@ -169,7 +178,7 @@ def page() -> str:
 def open_window(**options: Any) -> Any:
     window: Any = webview.create_window(APP, html=page(), width=1180, height=780, min_size=(400, 560),
                                         background_color="#F6F9F6" if saved().get("theme") == "light" else "#0D110E", text_select=True, **options)  # fmt: skip
-    window.expose(deezer, preview, read_link, save)
+    window.expose(deezer, preview, read_link, restart, save)
     return window
 
 
@@ -230,9 +239,9 @@ def ours(app: Path) -> bool:
         return False
 
 
-def _place_mac(bundle: Path) -> Path | None:
+def _place_mac(bundle: Path, homes: tuple[Path, ...] | None = None) -> Path | None:
     """Copies the app into Applications (yours, when the Mac's needs an admin), replacing an older one."""
-    for apps in (Path("/Applications"), Path.home() / "Applications"):
+    for apps in homes or (Path("/Applications"), Path.home() / "Applications"):
         place, fresh, old = apps / bundle.name, apps / f".{bundle.name}.new", apps / f".{bundle.name}.old"
         try:
             apps.mkdir(exist_ok=True)
@@ -358,6 +367,13 @@ def main() -> None:
         return
     if move_in():
         return
+    import updates
+
+    try:
+        if updates.put_in_place():
+            return
+    except Exception as exc:  # (never in the way of opening)
+        print(f"Not updated: {exc!r}", file=sys.stderr)
     window = open_window()
     shown = threading.Event()
     window.events.shown += lambda: shown.set()
@@ -368,8 +384,18 @@ def main() -> None:
             os._exit(1)
 
     threading.Thread(target=watch, daemon=True).start()
+
+    def loaded() -> None:
+        with contextlib.suppress(OSError):  # (the build that last opened: check_update.py)
+            (base() / "opened.json").write_text(json.dumps({"number": updates.number()}), encoding="utf-8")
+
+    window.events.loaded += loaded
+
+    def work() -> None:
+        updates.keep_current(lambda: window.evaluate_js("window.updateReady && updateReady()"))
+
     try:
-        run_window()
+        run_window(lambda: threading.Thread(target=work, daemon=True).start())
     except Exception as exc:
         cannot(str(exc))
         sys.exit(1)
@@ -386,6 +412,11 @@ def cannot(why: str) -> None:
 
 if __name__ == "__main__":
     sys.modules["app"] = sys.modules["__main__"]  # (sources.py's `app` is this one)
+    if len(sys.argv) > 2 and sys.argv[1] == "--hello":
+        from updates import hello
+
+        hello(Path(sys.argv[2]))
+        sys.exit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--self-test":
         from self_test import self_test
 
