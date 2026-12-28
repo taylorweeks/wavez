@@ -1,0 +1,143 @@
+# Builds Wavez.exe (Windows) and Wavez.dmg (Mac, Apple silicon). A push to main publishes them as the newest
+# release: releases/latest/download/Wavez.exe and .../Wavez.dmg. Any other branch, or a pull request, only builds them.
+name: Build Wavez
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read # (only the release job may write)
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: pyinstaller --onefile --windowed --name Wavez --icon Wavez.ico --hidden-import self_test --collect-data ytmusicapi --add-data "page.html;." --add-data "peerjs.min.js;." --add-data "icon.png;." --add-data "fonts;fonts" app.py
+      # the built app opened for real, and a round played in its window (self_test.py)
+      - name: Play a round in the built app
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $p = Start-Process -FilePath dist\Wavez.exe -ArgumentList "--self-test", "$env:RUNNER_TEMP\test.json" -Wait -PassThru
+          Get-Content "$env:RUNNER_TEMP\test.json"
+          if ($p.ExitCode -ne 0) { exit 1 }
+      # the same against Deezer itself: said, but Deezer being down or refusing GitHub's computers stops no release
+      - name: Play a round with real music
+        shell: pwsh
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          $p = Start-Process -FilePath dist\Wavez.exe -ArgumentList "--self-test", "$env:RUNNER_TEMP\live.json", "--live" -Wait -PassThru
+          Get-Content "$env:RUNNER_TEMP\live.json"
+          if ($p.ExitCode -ne 0) { Write-Host "::warning::The round with real music failed on Windows"; exit 1 }
+      # opened from Downloads as a person does: it moves in, opens from there, Windows lists it, and it uninstalls
+      - name: Install and uninstall
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $down = "$env:RUNNER_TEMP\Downloads"; New-Item -ItemType Directory -Force $down | Out-Null
+          $got = "$down\Wavez.exe"; $there = "$env:LOCALAPPDATA\Programs\Wavez\Wavez.exe"
+          $listed = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Wavez"
+          Copy-Item dist\Wavez.exe $got
+          function Until($what, $seconds, $check) {
+            for ($i = 0; $i -lt $seconds; $i++) { if (& $check) { Write-Host "ok: $what (${i}s)"; return }; Start-Sleep 1 }
+            Write-Host "FAILED: $what"
+            Get-Content "$env:LOCALAPPDATA\Wavez\app.log" -ErrorAction SilentlyContinue | Write-Host
+            Get-Process Wavez* | Stop-Process -Force; exit 1
+          }
+          Start-Process $got
+          Until "its window is open, from the programs folder" 60 { Get-Process Wavez* | Where-Object { $_.Path -eq $there -and $_.MainWindowTitle } }
+          Until "the download is gone" 20 { -not (Test-Path $got) }
+          Until "Windows lists it" 5 { (Get-ItemProperty $listed -ErrorAction SilentlyContinue).DisplayName }
+          Until "it's on the desktop" 5 { Test-Path "$([Environment]::GetFolderPath('Desktop'))\Wavez.lnk" }
+          Get-Process Wavez* | Stop-Process -Force; Start-Sleep 2
+          Start-Process $there -ArgumentList "--uninstall", "--quiet"
+          Until "it's uninstalled" 40 { -not (Test-Path (Split-Path $there)) -and -not (Test-Path $listed) }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows
+          path: dist/Wavez.exe
+          if-no-files-found: error
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: pyinstaller --windowed --name Wavez --icon Wavez.icns --osx-bundle-identifier com.taylorweeks.wavez --hidden-import self_test --collect-data ytmusicapi --add-data "page.html:." --add-data "peerjs.min.js:." --add-data "icon.png:." --add-data "fonts:fonts" app.py
+      - name: Play a round in the built app
+        timeout-minutes: 5
+        run: dist/Wavez.app/Contents/MacOS/Wavez --self-test "$RUNNER_TEMP/test.json"
+      - name: Play a round with real music
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          dist/Wavez.app/Contents/MacOS/Wavez --self-test "$RUNNER_TEMP/live.json" --live || { echo "::warning::The round with real music failed on the Mac"; exit 1; }
+      - run: |
+          for i in 1 2 3 4 5; do # (now and then "Resource busy" on GitHub's Macs)
+            hdiutil create -volname Wavez -srcfolder dist/Wavez.app -ov -format UDZO Wavez.dmg && exit 0
+            sleep 10
+          done
+          exit 1
+      # opened from the .dmg as a person does: it moves into Applications and opens from there
+      - name: Install
+        timeout-minutes: 4
+        run: |
+          hdiutil attach Wavez.dmg -nobrowse -quiet
+          open /Volumes/Wavez/Wavez.app
+          for i in $(seq 60); do
+            pgrep -f "/Applications/Wavez.app/Contents/MacOS/Wavez" && [ ! -e /Volumes/Wavez ] && echo "ok (${i}s)" && pkill -f Wavez.app && exit 0
+            sleep 1
+          done
+          echo "It didn't move into Applications"; ls -la /Applications /Volumes; exit 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mac
+          path: Wavez.dmg
+          if-no-files-found: error
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - run: gh release create "$TAG" windows/Wavez.exe mac/Wavez.dmg --target "$GITHUB_SHA" --title "Wavez $GITHUB_RUN_NUMBER" --notes "Windows - Wavez.exe. Mac (Apple silicon) - Wavez.dmg." --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: build-${{ github.run_number }}.${{ github.run_attempt }}
+  site:
+    # the page a friend's duel link opens, on GitHub Pages (Settings, Pages, branch gh-pages: once, by hand). page.html's
+    # SITE is its address
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir site && cp page.html site/index.html && cp peerjs.min.js LICENSE-peerjs.txt site/ && touch site/.nojekyll
+          cd site && git init -q -b gh-pages && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Site from $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" gh-pages

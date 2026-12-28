@@ -1,0 +1,58 @@
+# Wavez
+
+Guess the song from a tenth of a second, using a playlist you choose.
+
+| Computer | Download |
+|---|---|
+| Windows | [Wavez.exe](../../releases/latest/download/Wavez.exe) |
+| Mac (Apple silicon) | [Wavez.dmg](../../releases/latest/download/Wavez.dmg) |
+
+**First open.** The app isn't signed by Microsoft or Apple, so the computer asks once:
+
+- **Windows:** "Windows protected your PC" → **More info** → **Run anyway**.
+- **Mac:** open the .dmg, then open Wavez in it. When the Mac says it can't check it, go to
+  **System Settings → Privacy & Security**, scroll down, click **Open Anyway**.
+
+The first time, the app moves itself into **Applications** on a Mac, or into your programs folder on Windows with Start
+menu and desktop shortcuts, and opens from there. To update, download it again and open it.
+
+**Playlists.** Paste a link from Spotify, Apple Music, YouTube, YouTube Music, SoundCloud or Deezer. Spotify only shows the
+first 100 songs of a link. Songs play as 30-second previews from Deezer, whose
+[terms](https://developers.deezer.com/termsofuse) allow private, non-commercial use only.
+
+**Order.** Songs come in a true shuffle: every song in the playlist is as likely as any other, however popular, and none
+repeats until all of them have played, even if you close the game in between.
+
+**Guessing.** Type the title. A near miss is corrected and asks you to submit again to confirm. No list of songs is ever shown.
+
+**Co-op.** In a solo game, *Co-op: invite people* makes a link. Whoever opens it sees everything, what you're typing included,
+and hears each clip at the same moment. Only you can play and guess.
+
+**Duels.** Both kinds make a link for as many players as you like.
+
+- *Local*: the music plays only on the host's device, and everyone else's phone is a buzzer. *Online*: it plays on everyone's.
+- *Buzzer*: you set how much of the song plays (0.1 to 15 seconds) and how long a buzz has to answer. A miss locks you out until
+  everyone else has had a go, and the song carries on. *Everyone guesses*: 0.1 seconds, then a guess each, then 0.5, 1, 2, 8, 15.
+- *Say the song*: in browsers that can hear (Chrome, Edge, Safari), it's checked for you. Those may send the sound to Google,
+  Microsoft or Apple to write it down. Elsewhere, and in the app, you check the answer yourself.
+
+Nobody you invite installs anything: links open in a browser. The computers connect directly, PeerJS's free service only
+introduces them, and the host's sends the others the song.
+
+## Setting it up
+
+Name the repository `wavez` (or change `SITE` in `page.html`). After the first build, go to **Settings → Pages** and choose
+the `gh-pages` branch once: that's where duel links open.
+
+## Changing it
+
+- `page.html` is the whole game. It also works opened in a browser, where only Deezer links can start one.
+- `app.py` is the window, the requests to Deezer, and installing. It uses the web view the computer already has (Edge's on
+  Windows, Safari's on a Mac).
+- `sources.py` reads playlist links from other services, with yt-dlp and ytmusicapi. When a service changes and its links stop
+  working, raise their versions in `requirements.txt`.
+- `self_test.py` plays a round in the built app. Try it with `python app.py --self-test result.json`.
+
+Run it with `pip install -r requirements.txt`, then `python app.py`. A push to `main` builds and releases both downloads.
+
+PeerJS is under the MIT License (`LICENSE-peerjs.txt`). The font is Rethink Sans, under the SIL Open Font License (`fonts`).
