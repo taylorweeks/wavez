@@ -1390,7 +1390,6 @@ for (const id of ['name0', 'joinName']) $(id).onfocus = e => e.target.select();
 showMode();
 
 /* ---------- start ---------- */
-if (APP) { $('works').hidden = false; $('importTitle').textContent = 'Another service, or a very long Spotify playlist?'; }
 show.boot = new URLSearchParams(location.hash.slice(1));
 const bootId = show.boot.get('p'), bootTrack = show.boot.get('t');
 show('pick');

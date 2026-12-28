@@ -158,7 +158,7 @@ def page() -> str:
     )
     state = json.dumps({"saved": saved()}).replace("<", "\\u003c")
     peer = bundled("peerjs.min.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
-    head = f"<style>{faces}</style><script>window.WAVEZ={state}</script><script>{peer}</script>"
+    head = f"<style>{faces}</style><script>window.WAVEZ={state};WAVEZ.errors=[];addEventListener('error',e=>WAVEZ.errors.push(e.message))</script><script>{peer}</script>"
     html = bundled("page.html").read_text(encoding="utf-8")
     html, found = re.subn(r"<!--app:.*?<!--/app-->", lambda _: head, html, flags=re.S)
     if found != 1:

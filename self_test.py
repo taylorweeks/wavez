@@ -88,11 +88,12 @@ def self_test(out: Path, live: bool = False) -> int:
             found["bridge"] = bool(wait("!!(window.pywebview && pywebview.api && pywebview.api.deezer)"))
             found["only_ours"] = wait("Object.keys(pywebview.api).sort().join()") == "deezer,preview,read_link,save"
             found["fonts"] = bool(wait("document.fonts.check('20px \"Rethink Sans\"') && document.fonts.size >= 3"))
+            found["opens_right"] = js("document.getElementById('card').hidden && document.getElementById('controls').hidden && !document.getElementById('pick').hidden")
             words = "https://www.deezer.com/playlist/" + ("3155776842" if live else "1234567")
             js(f"document.getElementById('find').value='{words}';document.querySelector('#findForm button').click();1")
             found["online"] = js("typeof window.Peer") == "function" and js("typeof RTCPeerConnection") == "function"
             # (Play turns on only once a preview was fetched and decoded)
-            found["song_ready"] = bool(wait("!document.getElementById('controls').hidden && !document.getElementById('play').disabled", 60))
+            found["song_ready"] = bool(wait("!document.getElementById('card').hidden && !!document.getElementById('count').textContent && !document.getElementById('play').disabled", 60))
             found["playlist"] = js("document.getElementById('line1').textContent")
             js("document.getElementById('skip').click();1")
             found["skips"] = bool(wait("document.getElementById('lines').children[0].className==='skip'"))
@@ -108,6 +109,8 @@ def self_test(out: Path, live: bool = False) -> int:
                 for link in LINKS:
                     got = json.loads(app.read_link(link))
                     found[link.split("/")[2]] = got.get("error") or f"{got['title']}: {len(got['songs'])} songs, first {got['songs'][0]}"
+            found["errors"] = json.loads(js("JSON.stringify(WAVEZ.errors)"))
+            found["clean"] = not found["errors"]
             # (said, not checked: a build machine may have no sound)
             found["message"] = js("document.getElementById('msg').textContent + document.getElementById('findMsg').textContent")
         except Exception as exc:
@@ -118,5 +121,5 @@ def self_test(out: Path, live: bool = False) -> int:
 
     app.run_window(run)
     print(out.read_text(encoding="utf-8") if out.exists() else "{}")
-    checks = ("bridge", "only_ours", "fonts", "song_ready", "skips", "reveals", "saves", "link_readers", "online")
+    checks = ("bridge", "only_ours", "fonts", "song_ready", "skips", "reveals", "saves", "link_readers", "online", "opens_right", "clean")
     return 0 if out.exists() and all(found.get(k) for k in checks) else 1
