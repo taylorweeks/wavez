@@ -1,6 +1,6 @@
 """Every song of a long Spotify playlist. The page Spotify offers to other sites stops at 100, but its own page for a public
-playlist has them all, drawn a screenful at a time as you scroll. So that page is opened in a window of the app's that isn't
-shown, signed in to nothing, and read from top to bottom."""
+playlist has them all, drawn a screenful at a time as you scroll. So that page is opened in a window of the app's kept
+out of the way, signed in to nothing, and read from top to bottom."""
 
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ PAGE = "https://open.spotify.com/playlist/"
 FIRST_SONGS_SECONDS = 30.0  # the page not showing a song this long after it was opened: given up on
 STUCK_SECONDS = 12.0  # nor a new one this long
 SHOW_SECONDS = 7.0  # a page out of sight may stand still: it's shown when it has for this long
-AWAY = {"x": -12000, "y": 0}  # where its window is kept meanwhile: off the screen, as one that's hidden draws nothing
 
 # Reads the songs now drawn, then scrolls to the first one not read yet. Its answer: how many rows there are, how many were
 # read, and the songs new since last time, each by its row.
@@ -49,12 +48,21 @@ READ = """(() => {
 })()"""
 
 
+def out_of_the_way() -> dict[str, Any]:
+    """Where its window is kept meanwhile. Not hidden, as then nothing is drawn, and so nothing can be read."""
+    if sys.platform != "darwin":
+        return {"x": -12000, "y": 0}
+    # a Mac has every window on a screen, and draws only what shows: so all but a sliver is past the last screen's edge
+    last = max(webview.screens, key=lambda screen: screen.x + screen.width)
+    return {"screen": last, "x": int(last.width) - 4, "y": 60}
+
+
 def every_song(playlist: str, most: int, tell: Callable[[int, int], None] = lambda done, of: None) -> list[dict[str, str]]:
     """Its songs in order, or as many as could be read ([]: none)."""
     if not webview.windows:
         return []
     main = webview.windows[0]
-    window: Any = webview.create_window("Reading the playlist", PAGE + playlist, width=1100, height=1000, focus=False, **AWAY)
+    window: Any = webview.create_window("Reading the playlist", PAGE + playlist, width=1100, height=1000, focus=False, **out_of_the_way())
     songs: dict[int, dict[str, str]] = {}
     began = moved = time.time()
     last, shown = -1, False

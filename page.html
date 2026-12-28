@@ -96,6 +96,7 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 #setup .soft,#finish .soft{margin-top:6px}
 .big{min-height:60px;font-size:19px}
 #roundsBox{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#roundsBox>span{font-weight:600;font-size:18px;margin-right:auto}#roundsBox input{width:84px;text-align:center;font-size:19px;font-weight:800}#roundsBox .btn{min-width:50px;padding:0;font-size:22px}#roundsBox p{flex-basis:100%;color:var(--soft);font-size:15px}
+#roundsBox.told>:not(p){display:none}#endNote:empty{display:none}
 #finish{display:grid;gap:18px}#finish>p{margin-top:-12px}
 #ranking{list-style:none;margin:0;padding:0;display:grid;gap:8px}#ranking li{display:flex;gap:14px;align-items:center;min-height:56px;padding:0 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}#ranking b{flex:1;overflow-wrap:anywhere}#ranking .best{border-color:var(--go-text);color:var(--go-text)}
 #inviteMore{justify-self:center}
@@ -590,12 +591,13 @@ function drawGame() {   // the lobby and the results; a round draws itself
   if (G.duel) $('lobbyPeople').replaceChildren(...drawPeople(G.duel.players.map((p, i) => ({...p, host: !i})).filter(p => p.here), G.duel.players.filter(p => p.here).findIndex(p => p === G.duel.players[seat()])));
   if (document.activeElement !== $('rounds') || !of) $('rounds').value = of || '∞';
   $('rounds').readOnly = away(); $('fewer').hidden = $('more').hidden = $('endless').hidden = away(); $('fewer').disabled = of === 1; $('endless').classList.toggle('main', !of);
-  $('roundsNote').textContent = of ? `One song each round. Up to ${songs.toLocaleString()}, then ∞.` : `Keeps going until ${host || 'you'} end${host ? 's' : ''} it. Songs only repeat after all ${songs.toLocaleString()} have played.`;
+  $('roundsBox').classList.toggle('told', away());
+  $('roundsNote').textContent = of ? (away() ? `${plural(of, 'round')}, one song each.` : `One song per round. Choose ∞ to play for as long as you like.`) : `${away() ? 'Endless rounds: the game' : 'The game'} goes on until ${host || 'you'} end${host ? 's' : ''} it. Songs only repeat after all ${songs.toLocaleString()} have played.`;
   $('begin').hidden = away(); $('begin').disabled = !!G.duel && !enough(); $('begin').textContent = G.duel && !enough() ? 'Waiting for another player' : 'Start game';
   $('count').textContent = G.no ? `Round ${G.no}${of ? ` of ${of}` : ''}` : '';
   $('next').textContent = lastRound() ? 'See results' : 'Next round'; $('endGame').hidden = away() || lastRound(); $('inviteMore').hidden = away() || G.at !== 'play' || (!G.duel && !party); if (!$('inviteMore').textContent.startsWith('Link copied')) $('inviteMore').textContent = 'Copy invite link';
   if (G.at !== 'end') return;
-  $('again').hidden = away(); $('endNote').textContent = (G.duel ? `After ${plural(G.played, 'round')}.` : `${G.title}`) + (away() ? ` Waiting for ${host} to start another game.` : '');
+  $('again').hidden = away(); $('endNote').textContent = (G.duel ? `After ${plural(G.played, 'round')}.` : '') + (away() ? ` Waiting for ${host} to start another game.` : '');
   $('ranking').hidden = !G.duel;
   if (!G.duel) { $('endTitle').textContent = `${away() ? `${host} got` : 'You got'} ${G.won} of ${G.played}`; return; }
   const by = G.duel.players.filter(p => !p.watch).sort((a, b) => b.score - a.score), top = by[0]?.score || 0, best = by.filter(p => p.score === top);

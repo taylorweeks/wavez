@@ -23,12 +23,15 @@ itself current: a newer version is downloaded while it's open, and in place the 
 **Order.** Songs come in a true shuffle: every song in the playlist is as likely as any other, however popular, and none
 repeats until all of them have played, even if you close the game in between.
 
+**Rounds.** Before each game you choose how many rounds (songs) it has, from 1 to every song in the playlist, or endless. The host
+starts each song. Endless games repeat a song only after the whole playlist has played.
+
 **Guessing.** Type the title. Wavez shows the song it takes that to be, misspelled or not, and you submit again to lock it in. No list of songs is ever shown.
 
-**Co-op.** In a solo game, *Co-op: invite people* makes a link. Whoever opens it sees everything, what you're typing included,
+**Co-op.** In a solo game, *Play co-op* makes a link. Whoever opens it sees who's there and everything you do, typing included,
 and hears each clip at the same moment. Only you can play and guess.
 
-**Duels.** Both kinds make a link for as many players as you like.
+**Duels.** Both kinds make a link for as many players as you like. Most points after the last round wins.
 
 - *Local*: the music plays only on the host's device, and everyone else's phone is a buzzer. *Online*: it plays on everyone's.
 - *Buzzer*: you set how much of the song plays (0.1 to 15 seconds) and how long a buzz has to answer. A miss locks you out until

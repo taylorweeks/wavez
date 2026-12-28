@@ -92,6 +92,8 @@ def self_test(out: Path, live: bool = False) -> int:
             words = "https://www.deezer.com/playlist/" + ("3155776842" if live else "1234567")
             js(f"document.getElementById('find').value='{words}';document.querySelector('#findForm button').click();1")
             found["online"] = js("typeof window.Peer") == "function" and js("typeof RTCPeerConnection") == "function"
+            found["lobby"] = bool(wait("document.getElementById('card').dataset.at==='lobby' && !document.getElementById('begin').disabled && !!document.getElementById('begin').offsetParent", 60))
+            js("document.getElementById('begin').click();1")
             # (Play turns on only once a preview was fetched and decoded)
             found["song_ready"] = bool(wait("!document.getElementById('card').hidden && !!document.getElementById('count').textContent && !document.getElementById('play').disabled", 60))
             found["playlist"] = js("document.getElementById('line1').textContent")
@@ -123,5 +125,5 @@ def self_test(out: Path, live: bool = False) -> int:
 
     app.run_window(run)
     print(out.read_text(encoding="utf-8") if out.exists() else "{}")
-    checks = ("bridge", "only_ours", "fonts", "song_ready", "skips", "reveals", "saves", "link_readers", "online", "opens_right", "clean", *(["all_of_spotify"] if live else []))
+    checks = ("bridge", "lobby", "only_ours", "fonts", "song_ready", "skips", "reveals", "saves", "link_readers", "online", "opens_right", "clean", *(["all_of_spotify"] if live else []))
     return 0 if out.exists() and all(found.get(k) for k in checks) else 1
