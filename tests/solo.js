@@ -22,8 +22,8 @@ await p.fill('#find','https://www.deezer.com/en/playlist/5000001?utm=1'); await 
   await p.screenshot({path:shot('4mid.png')});
   await p.fill('#guess','zzzz'); await p.click('#submit'); await p.waitForSelector('#fix:not([hidden])'); ok('anything can be guessed',(await p.textContent('#fixTo')).length>2);
   await p.fill('#guess',s.t); await p.click('#submit'); await p.waitForSelector('#fix:not([hidden])'); ok('shown first',(await p.textContent('#submit'))==='Lock in',await p.textContent('#fix')); await p.click('#submit'); await p.waitForTimeout(400);
-  ok('win',(await p.textContent('#rVerdict'))==='+1 point. Got it in 1 second'); await p.screenshot({path:shot('5win.png')});
-  ok('stats',true,(await p.textContent('header')).replace(/\s+/g,' '));
+  ok('win',(await p.textContent('#rVerdict'))==='Got it in 1 second'); await p.screenshot({path:shot('5win.png')});
+  {const top=(await p.innerText('header')).replace(/\s+/g,' ');ok('streak and no score',/Streak 1/.test(top)&&!/points?\b/i.test(await p.innerText('body')),top);}
   await p.waitForTimeout(500); await p.keyboard.press('Enter'); await p.waitForSelector('#play:not([disabled])'); await p.waitForTimeout(100);
   for(let i=0;i<5;i++){await p.click('#skip');await p.waitForTimeout(60);} ok('five skips lose',(await p.textContent('#rVerdict')).includes('Missed')); await p.screenshot({path:shot('6lose.png')});
   ok('hash',(await p.evaluate(()=>location.hash))==='#p=5000001');

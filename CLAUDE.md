@@ -53,10 +53,12 @@ only counts as updated the next time it's opened (or with "Restart to get it").
 ## How the game should work (decided by the owner)
 
 **Look**: minimal, near-black with mint green, light/dark switch at the top right. No cassette, no clutter. Things that can be pressed look
-like buttons; things that aren't selected don't look selected.
+like buttons; things that aren't selected don't look selected. Descriptions are one short line: what it is, not every rule.
+
+**Nothing jumps during a round**: each part has its own place (`place()` hides one and keeps its space). The title box is always there.
 
 **First screen**: Solo or Duels, then "Paste playlist link" right below, always in the same place. Links only: no search, no suggested
-playlists, no file import. Recents only fill in the link. The number of rounds is chosen *after* Play, in the lobby.
+playlists, no file import. Recents only fill in the link. The number of rounds is chosen *after* Play, in the lobby, and so is your name.
 
 **Playlists**: always load all of it before a game. If only part loads, say so and ask; never start as if it were whole.
 
@@ -68,6 +70,8 @@ song has played, also between games and after closing. Rounds go from 1 to the n
 **Guessing**: never show a list of songs, and nothing that leans towards the answer. Any song can be guessed, in the playlist or not. The match is
 shown first (corrected spelling), and submitting again locks it in.
 
+**Solo and co-op have no score**: no points anywhere, only the streak (and the best one). Points are for duels.
+
 **Co-op** (inside Solo): anyone with the link hears each clip at the same moment and sees everything, and can't play or guess.
 
 **Duels**: any number of players. *Local* plays the music on the host's device only and phones are buzzers; *Online* plays it on everyone's.
@@ -76,9 +80,11 @@ rename themselves, and can remove players.
 
 - *Buzzer*: 1 point. The first buzz stops the song; a miss locks you out until everyone else has tried, and the song goes on. Type the
   answer, or say it out loud to the others (in person or on a call), then see the answer and mark yourself.
-- *Timed clips*: typing only. 5, 4, 3, 2 or 1 points by which clip you got it on. When someone gets it, the others learn only who. The song
+- *Clip by clip*: typing only. 5, 4, 3, 2 or 1 points by which clip you got it on. When someone gets it, the others learn only who. The song
   shows once everyone has it or the clips run out.
-- Time limits can be ∞, and then a clip can be replayed.
+- Time limits can be ∞, and then the host can replay a clip, for everyone. With a limit, Play just disappears.
+- **Only the host ever plays, replays or stops the song**, and everyone hears it (*Local*: from the host's device). Others don't see the button.
+- The list under a round shows only who got it, never misses or passes. A player's card says *passed* if they passed.
 
 **Never use the microphone.** Saying it is people talking to each other, not to the game.
 

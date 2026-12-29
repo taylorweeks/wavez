@@ -29,7 +29,9 @@ starts each song. Endless games repeat a song only after the whole playlist has 
 **Guessing.** Type the title. Wavez shows the song it takes that to be, misspelled or not, and you submit again to lock it in. No list of songs is ever shown.
 
 **Co-op.** In a solo game, *Play with friends* makes a link. Whoever opens it sees who's there and everything you do, typing included,
-and hears each clip at the same moment. Only you can play and guess. A song you get is a point.
+and hears each clip at the same moment. Only you can play and guess.
+
+Playing alone or in co-op there's no score, only your streak.
 
 **Duels.** Both kinds make a link for as many players as you like. The leaderboard shows after every round, and the most points win.
 The host can remove a player.
@@ -38,8 +40,8 @@ The host can remove a player.
 - *Buzzer*: you set how much of the song plays (0.1 to 10 seconds) and how long a buzz has to answer. A miss locks you out until
   everyone else has had a go, and the song carries on. A song is a point. You type it, or say it out loud to the others, then look at
   the answer and mark yourself. The game never listens.
-- *Timed clips*: everyone hears 0.1 seconds and types a guess, then 0.5, 1, 5 and 10 until someone's right, for 5, 4, 3, 2 or 1 points.
-- Either can have a time limit to answer, or none.
+- *Clip by clip*: everyone hears 0.1 seconds and types a guess, then 0.5, 1, 5 and 10 until someone's right, for 5, 4, 3, 2 or 1 points.
+- Either can have a time limit to answer, or none. With none, the host can play the clip again for everyone. Only the host controls the song.
 
 Nobody you invite installs anything: links open in a browser. The computers connect directly, PeerJS's free service only
 introduces them, and the host's sends the others the song.
