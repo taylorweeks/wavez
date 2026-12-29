@@ -12,9 +12,7 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -28,12 +26,21 @@ MOST = 300_000_000
 TEST = os.environ.get("WAVEZ_UPDATES", "")  # (check_update.py: a stand-in for GitHub, on this computer only)
 
 
-def number() -> int:
-    """This build's number (build.yml puts it in build.json; 0 when run from source)."""
+def _number(file: Path) -> int:
     try:
-        return int(json.loads(app.bundled("build.json").read_text(encoding="utf-8"))["number"])
+        return int(json.loads(file.read_text(encoding="utf-8"))["number"])
     except (OSError, ValueError, KeyError, TypeError):
         return 0
+
+
+def number() -> int:
+    """This build's number (build.py puts it in build.json; 0 when run from source)."""
+    return _number(app.bundled("build.json"))
+
+
+def ready() -> int:
+    """The number of the build waiting to be put in place (0: none)."""
+    return _number(folder() / "ready.json")
 
 
 def folder() -> Path:
@@ -60,18 +67,10 @@ def allowed(url: str) -> bool:
     return at.scheme == "https" and (host in ("github.com", "api.github.com") or host.endswith(".githubusercontent.com"))
 
 
-class _Stay(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
-        if not allowed(newurl):
-            raise urllib.error.URLError("redirected elsewhere")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
 def _open(url: str) -> Any:
     if not allowed(url):
         raise ValueError("not GitHub")
-    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=app.TLS), _Stay())
-    return opener.open(urllib.request.Request(url, headers={"User-Agent": "Wavez"}), timeout=30)
+    return app.visit(url, allowed, timeout=30)
 
 
 def newest() -> tuple[int, str, int, str] | None:
@@ -122,7 +121,7 @@ def _starts(new: Path, wanted: int) -> bool:
     said = folder() / "hello.json"
     subprocess.run([str(exe), "--hello", str(said)], env=app._fresh_env(), timeout=90, capture_output=True,
                    creationflags=app.NO_WINDOW if sys.platform == "win32" else 0)  # fmt: skip
-    return said.exists() and json.loads(said.read_text(encoding="utf-8")) == {"number": wanted}
+    return _number(said) == wanted
 
 
 def hello(out: Path) -> None:
@@ -153,14 +152,6 @@ def look() -> bool:
         raise RuntimeError(f"build {newer} doesn't start here")
     (folder() / "ready.json").write_text(json.dumps({"number": newer}), encoding="utf-8")
     return True
-
-
-def ready() -> int:
-    """The number of the build waiting to be put in place (0: none)."""
-    try:
-        return int(json.loads((folder() / "ready.json").read_text(encoding="utf-8"))["number"])
-    except (OSError, ValueError, KeyError, TypeError):
-        return 0
 
 
 def keep_current(tell: Callable[[], None]) -> None:

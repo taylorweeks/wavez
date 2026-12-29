@@ -14,7 +14,7 @@ import time
 import wave
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 # (public playlists on the other services, read with --live)
 LINKS = ("https://music.youtube.com/playlist?list=PLQwVIlKxHM6qv-o99iX9R85og7IzF9YS_",
@@ -39,11 +39,8 @@ def stand_in(url: str, most: int) -> bytes:
         return sound
     tracks = [{"id": 11 + i, "title": t, "artist": {"name": a}, "link": "https://www.deezer.com/track/1",
                "preview": f"https://cdnt-preview.dzcdn.net/{i}.mp3", "album": {}} for i, (t, a) in enumerate(SONGS)]  # fmt: skip
-    if at.path == "/search/playlist":
-        assert parse_qs(at.query)["q"] == ["road trip"]
-        got: Any = {"data": [{"id": 1234567, "title": "Road trip", "nb_tracks": 3, "user": {"name": "me"}}]}
-    elif at.path == "/playlist/1234567":
-        got = {"id": 1234567, "title": "Road trip", "nb_tracks": 3, "tracks": {"data": tracks}}
+    if at.path == "/playlist/1234567":
+        got: Any = {"id": 1234567, "title": "Road trip", "nb_tracks": 3, "tracks": {"data": tracks}}
     elif at.path.startswith("/track/"):
         got = next(t for t in tracks if str(t["id"]) == at.path.split("/")[-1])
     else:

@@ -136,7 +136,7 @@ class Behind:
             self._on_main(remove)
 
 
-def every_song(playlist: str, most: int, tell: Callable[[int, int], None] = lambda done, of: None) -> tuple[list[dict[str, str]], int]:
+def every_song(playlist: str, most: int, tell: Callable[[int, int], None]) -> tuple[list[dict[str, str]], int]:
     """Its songs in order, and how many it says it has when some of them couldn't be reached (0: these are all)."""
     if not webview.windows:
         return [], -1

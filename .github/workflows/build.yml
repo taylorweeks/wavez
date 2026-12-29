@@ -22,8 +22,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      - run: python -c "import json;json.dump({'number':${{ github.run_number }}},open('build.json','w'))"
-      - run: pyinstaller --onefile --windowed --name Wavez --icon Wavez.ico --hidden-import self_test --collect-data ytmusicapi --add-data "page.html;." --add-data "peerjs.min.js;." --add-data "icon.png;." --add-data "fonts;fonts" --add-data "build.json;." app.py
+      - run: python build.py ${{ github.run_number }}
       # the built app opened for real, and a round played in its window (self_test.py)
       - name: Play a round in the built app
         shell: pwsh
@@ -69,8 +68,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 12
         run: |
-          python -c "import json;json.dump({'number':${{ github.run_number }}+1000},open('build.json','w'))"
-          pyinstaller --distpath dist2 --noconfirm --onefile --windowed --name Wavez --icon Wavez.ico --hidden-import self_test --collect-data ytmusicapi --add-data "page.html;." --add-data "peerjs.min.js;." --add-data "icon.png;." --add-data "fonts;fonts" --add-data "build.json;." app.py
+          python build.py $(${{ github.run_number }} + 1000) dist2
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Copy-Item dist\Wavez.exe "$env:RUNNER_TEMP\Wavez.exe"; Start-Process "$env:RUNNER_TEMP\Wavez.exe"
           Start-Sleep 15; Get-Process Wavez* | Stop-Process -Force; Start-Sleep 2
@@ -92,8 +90,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      - run: python -c "import json;json.dump({'number':${{ github.run_number }}},open('build.json','w'))"
-      - run: pyinstaller --windowed --name Wavez --icon Wavez.icns --osx-bundle-identifier com.taylorweeks.wavez --hidden-import self_test --collect-data ytmusicapi --add-data "page.html:." --add-data "peerjs.min.js:." --add-data "icon.png:." --add-data "fonts:fonts" --add-data "build.json:." app.py
+      - run: python build.py ${{ github.run_number }}
       - name: Play a round in the built app
         timeout-minutes: 5
         run: dist/Wavez.app/Contents/MacOS/Wavez --self-test "$RUNNER_TEMP/test.json"
@@ -123,8 +120,7 @@ jobs:
       - name: Update itself
         timeout-minutes: 12
         run: |
-          python -c "import json;json.dump({'number':${{ github.run_number }}+1000},open('build.json','w'))"
-          pyinstaller --distpath dist2 --noconfirm --windowed --name Wavez --icon Wavez.icns --osx-bundle-identifier com.taylorweeks.wavez --hidden-import self_test --collect-data ytmusicapi --add-data "page.html:." --add-data "peerjs.min.js:." --add-data "icon.png:." --add-data "fonts:fonts" --add-data "build.json:." app.py
+          python build.py $((${{ github.run_number }} + 1000)) dist2
           mkdir newer
           for i in 1 2 3 4 5; do hdiutil create -volname Wavez -srcfolder dist2/Wavez.app -ov -format UDZO newer/Wavez.dmg && break; sleep 10; done
           python check_update.py newer/Wavez.dmg $((${{ github.run_number }} + 1000))
@@ -160,7 +156,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir site && cp page.html site/index.html && cp peerjs.min.js LICENSE-peerjs.txt site/ && touch site/.nojekyll
+          mkdir site && cp page.html site/index.html && cp -r peerjs.min.js LICENSE-peerjs.txt fonts site/ && touch site/.nojekyll
           cd site && git init -q -b gh-pages && git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Site from $GITHUB_SHA"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" gh-pages

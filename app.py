@@ -17,11 +17,11 @@ import ssl
 import subprocess
 import sys
 import threading
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -52,16 +52,38 @@ def bundled(name: str) -> Path:
     return Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / name
 
 
+def write(file: Path, text: str) -> None:
+    """Written beside, then swapped in, so it's never left half written."""
+    fresh = file.with_name(f"{file.name}.{threading.get_ident()}.new")
+    fresh.write_text(text, encoding="utf-8")
+    os.replace(fresh, file)
+
+
+# ---------- the web ----------
+TLS = ssl.create_default_context()  # the computer's own certificates, and certifi's (Python on a Mac comes with none)
+TLS.load_verify_locations(certifi.where())
+
+
+class _Stay(urllib.request.HTTPRedirectHandler):
+    """A redirect is followed only where it's allowed."""
+
+    def __init__(self, allowed: Callable[[str], bool]) -> None:
+        self.allowed = allowed
+
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
+        if not self.allowed(newurl):
+            raise urllib.error.URLError("redirected elsewhere")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def visit(url: str, allowed: Callable[[str], bool], agent: str = f"{APP}/1.0", timeout: float = 20) -> Any:
+    """Opens an address; `allowed` says where else it may lead."""
+    asked = urllib.request.Request(url, headers={"User-Agent": agent, "Accept-Language": "en"})
+    return urllib.request.build_opener(urllib.request.HTTPSHandler(context=TLS), _Stay(allowed)).open(asked, timeout=timeout)
+
+
 # ---------- Deezer ----------
-def _certificates() -> ssl.SSLContext:
-    """The computer's own certificates, and certifi's (Python on a Mac comes with none)."""
-    context = ssl.create_default_context()
-    context.load_verify_locations(certifi.where())
-    return context
-
-
-TLS = _certificates()
-PATHS = re.compile(r"(playlist/\d+(/tracks)?|track/(\d+|isrc:[A-Z0-9]{12})|search(/playlist)?)")
+PATHS = re.compile(r"playlist/\d+(/tracks)?|track/(\d+|isrc:[A-Z0-9]{12})|search")
 
 
 def is_deezer_audio(url: str) -> bool:
@@ -72,21 +94,8 @@ def is_deezer_audio(url: str) -> bool:
         return False
 
 
-class _Stay(urllib.request.HTTPRedirectHandler):
-    """A redirect is followed only to Deezer's own addresses."""
-
-    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
-        if not (is_deezer_audio(newurl) or newurl.startswith("https://api.deezer.com/")):
-            raise urllib.error.URLError("redirected elsewhere")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-_opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=TLS), _Stay())
-
-
 def fetch(url: str, most: int) -> bytes:
-    asked = urllib.request.Request(url, headers={"User-Agent": f"{APP}/1.0", "Accept-Language": "en"})
-    with _opener.open(asked, timeout=15) as got:
+    with visit(url, lambda to: is_deezer_audio(to) or to.startswith("https://api.deezer.com/"), timeout=15) as got:
         body = got.read(most + 1)
     if len(body) > most:
         raise OSError("too large")
@@ -135,9 +144,7 @@ def _remember(url: str, got: dict[str, Any]) -> None:
         return
     with contextlib.suppress(OSError):
         file = _remembered(url)
-        fresh = file.with_suffix(f".{threading.get_ident()}.new")
-        fresh.write_text(json.dumps(got), encoding="utf-8")
-        os.replace(fresh, file)
+        write(file, json.dumps(got))
         for old in sorted(file.parent.glob("*.json"), key=lambda f: f.stat().st_mtime, reverse=True)[REMEMBERED:]:
             old.unlink()
 
@@ -176,13 +183,11 @@ _saving = threading.Lock()
 
 
 def save(text: str) -> None:
-    """Streak, volume and recent playlists: written beside, then swapped in, so it's never left half written."""
+    """Streak, volume and recent playlists."""
     if not isinstance(json.loads(text), dict):
         raise ValueError("not a save")
     with _saving:
-        fresh = base() / "saved.json.new"
-        fresh.write_text(text, encoding="utf-8")
-        os.replace(fresh, base() / "saved.json")
+        write(base() / "saved.json", text)
 
 
 def saved() -> dict[str, Any]:
@@ -194,15 +199,12 @@ def saved() -> dict[str, Any]:
 
 
 # ---------- the window ----------
-FONTS = (("Rethink Sans", 400, "rethink-sans"), ("Rethink Sans", 600, "rethink-sans"), ("Rethink Sans", 800, "rethink-sans"))  # fmt: skip
-
-
 def page() -> str:
     """page.html with its fonts inside it and what was saved."""
     faces = "".join(
-        f'@font-face{{font-family:"{name}";font-weight:{weight};src:url(data:font/woff2;base64,'
-        f"{base64.b64encode(bundled(f'fonts/{file}-{weight}.woff2').read_bytes()).decode()})}}"
-        for name, weight, file in FONTS
+        f'@font-face{{font-family:"Rethink Sans";font-weight:{weight};src:url(data:font/woff2;base64,'
+        f"{base64.b64encode(bundled(f'fonts/rethink-sans-{weight}.woff2').read_bytes()).decode()})}}"
+        for weight in (400, 600, 800)
     )
     state = json.dumps({"saved": saved()}).replace("<", "\\u003c")
     peer = bundled("peerjs.min.js").read_text(encoding="utf-8").replace("</script", "<\\/script")

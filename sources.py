@@ -8,7 +8,6 @@ import json
 import re
 import urllib.error
 import urllib.parse
-import urllib.request
 from collections.abc import Callable, Iterator
 from typing import Any
 
@@ -22,6 +21,7 @@ class LinkError(Exception):
 
 CLOSED = "That playlist is private or doesn’t exist. Set it to public or unlisted, then try again."
 
+GONE = ("[Deleted video]", "[Private video]")
 NOISE = re.compile(
     r"\s*[(\[【][^)\]】]*\b(official|video|audio|lyrics?|visuali[sz]er|hd|hq|4k|mv|m/v|premiere|free (dl|download)|out now|"
     r"color coded|clip)\b[^)\]】]*[)\]】]|\s*\|\s*(official|lyrics?|audio|video|hd|hq|4k)\b.*$|"
@@ -63,16 +63,16 @@ def youtube(link: urllib.parse.SplitResult) -> dict[str, Any]:
             title, by = t.get("title") or "", ", ".join(a["name"] for a in t.get("artists") or [] if a.get("name"))
             if title and t.get("videoType") == "MUSIC_VIDEO_TYPE_ATV":  # (the label's own: its names are right)
                 songs.append({"title": title, "artist": by})
-            elif title and title not in ("[Deleted video]", "[Private video]"):
+            elif title and title not in GONE:
                 songs.append(upload(title, by))
         if songs:
             return {"title": got.get("title") or "YouTube playlist", "songs": songs}
     except Exception as exc:  # (it fails in many ways; the other way in is tried)
         print(f"ytmusicapi: {exc!r}")
-    got = _ydl().extract_info(f"https://www.youtube.com/playlist?list={listed}", download=False)
-    songs = [upload(e["title"], e.get("channel") or e.get("uploader") or "") for e in (got or {}).get("entries") or []
-             if e and e.get("title") and e["title"] not in ("[Deleted video]", "[Private video]")]  # fmt: skip
-    return {"title": (got or {}).get("title") or "YouTube playlist", "songs": songs}
+    got = _ydl().extract_info(f"https://www.youtube.com/playlist?list={listed}", download=False) or {}
+    songs = [upload(e["title"], e.get("channel") or e.get("uploader") or "") for e in got.get("entries") or []
+             if e and e.get("title") and e["title"] not in GONE]  # fmt: skip
+    return {"title": got.get("title") or "YouTube playlist", "songs": songs}
 
 
 class _Quiet:
@@ -209,16 +209,14 @@ def _within(url: str, host: str) -> bool:
 
 def _open(url: str, *hosts: str) -> Any:
     """A page, wherever it leads as long as that's still one of `hosts`'."""
-    from app import TLS
+    from app import visit
 
-    class Stay(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
-            if not any(_within(newurl, host) for host in hosts):
-                raise LinkError("That link leads somewhere else. Copy the playlist’s own link.")
-            return super().redirect_request(req, fp, code, msg, headers, newurl)
+    def allowed(to: str) -> bool:
+        if not any(_within(to, host) for host in hosts):
+            raise LinkError("That link leads somewhere else. Copy the playlist’s own link.")
+        return True
 
-    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=TLS), Stay())
-    return opener.open(urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept-Language": "en"}), timeout=20)
+    return visit(url, allowed, AGENT)
 
 
 def read(url: str, host: str) -> str:

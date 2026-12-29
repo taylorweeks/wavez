@@ -25,6 +25,7 @@ because its picks weren't random and its suggestions gave songs away.
 | `app.py` | The window (pywebview: the system's own web view, not Chrome), requests to Deezer, installing itself |
 | `sources.py` | Playlist links from other services into song names (yt-dlp, ytmusicapi, page reading) |
 | `spotify_all.py` | Every song of a long Spotify playlist, read from its public page |
+| `build.py` | Builds the app with PyInstaller: `python build.py <number>` |
 | `updates.py`, `check_update.py` | Self-updating, and the build's test of it |
 | `self_test.py` | Plays a round in the built app (`python app.py --self-test out.json`, `--live` for real playlists) |
 | `tests/` | The game tested in real browsers with a stand-in for Deezer |
@@ -103,6 +104,10 @@ rename themselves, and can remove players.
   others, so they needn't reach Deezer.
 - **Online play** is WebRTC through PeerJS's free service, with no server of ours. Everyone follows the host's clock (`hostClock`), and each
   clip is scheduled a moment ahead (`soon()`). The host decides everything; what guests send is checked and clipped.
+- **In `page.html`**: `$.name` is the element with that id. `host()` lets people in by a link, for duels and co-op alike; `hearsBoth()` is what guests
+  and listeners have in common. `norm` and `bare` remember what they've worked out (`once`), and `closest()` gives up early on songs that can't win:
+  a guess against 5,000 songs has to stay instant. `app.visit()` is the only way the app opens an address.
+- **What has played is told by a song's names as read** (`mark`), as looking an upload up can change them.
 - **Players keep their place in `G.duel.players`** for the whole game, as that index is who they are. Removed ones are marked `out`.
 - **Screens stay on during a game** (`stayAwake()`). An iPhone allows it only from a tap, so it's asked for with Join. A phone that slept reconnects
   the moment it's looked at (`net.back`).

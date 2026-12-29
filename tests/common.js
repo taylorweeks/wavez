@@ -22,7 +22,6 @@ async function mk(b,{cors=true,down=false,opts={}}={}){
       else if(u.pathname==='/playlist/5000001/tracks') d={data:tracks.slice(+q.get('index'),+q.get('index')+100)};
       else if(m=u.pathname.match(/^\/track\/(\d+)$/)) d=tracks.find(t=>t.id==m[1])||{...tracks[20],id:+m[1],title:`Kitchen tune ${m[1]-900}`,artist:{name:'The Pans'}};
       else if(m=u.pathname.match(/^\/track\/isrc:(.+)$/)) d=m[1]==='USABC1234567'?tracks[0]:{error:{code:800,message:'no data'}};
-      else if(u.pathname==='/search/playlist') d={data:[{id:5000001,title:'Late summer <b>drive</b>',nb_tracks:230,picture_small:art,user:{name:'mira'}},{id:6,title:'90s',nb_tracks:50,user:{name:'x'}}]};
       else if(u.pathname==='/search') { const s=q.get('q').toLowerCase(); d={data:tracks.filter(t=>s.includes(t.title.toLowerCase().split(/ [(-]/)[0]))}; }
       else d={error:{code:800,message:'no data',type:'DataException'}};
       return r.fulfill({contentType:'application/javascript',body:q.get('callback')+'('+JSON.stringify(d)+')'});
