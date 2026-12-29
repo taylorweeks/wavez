@@ -113,6 +113,15 @@ def self_test(out: Path, live: bool = False) -> int:
                     if "spotify" in link:  # (a playlist of 200: past the 100 its first page shows)
                         found["all_of_spotify"] = len(got.get("songs") or []) > 150
                     found[link.split("/")[2]] = got.get("error") or f"{got['title']}: {len(got['songs'])} songs, first {got['songs'][0]}"
+                # two services in one game, as a person adds them
+                js("document.getElementById('change').click();1")
+                for link in (next(x for x in LINKS if "spotify" in x), next(x for x in LINKS if "music.youtube" in x)):
+                    js(f"document.getElementById('find').value={json.dumps(link)};document.getElementById('addList').click();1")
+                js("document.querySelector('#findForm .main').click();1")
+                wait("document.getElementById('card').dataset.at==='lobby' && !document.getElementById('card').hidden", 90)
+                found["mix"] = js("[...document.querySelectorAll('#lists li>span')].map(x => x.innerText).join(' + ') + ' = ' + document.getElementById('line1').textContent + ', ' + document.getElementById('setupNote').textContent")
+                js("document.getElementById('begin').click();1")
+                found["mix_plays"] = bool(wait("document.getElementById('card').dataset.at==='play' && !!document.getElementById('count').textContent && !document.getElementById('play').disabled", 60))
             found["errors"] = json.loads(js("JSON.stringify(WAVEZ.errors)"))
             found["clean"] = not found["errors"]
             # (said, not checked: a build machine may have no sound)
@@ -125,5 +134,5 @@ def self_test(out: Path, live: bool = False) -> int:
 
     app.run_window(run)
     print(out.read_text(encoding="utf-8") if out.exists() else "{}")
-    checks = ("bridge", "lobby", "only_ours", "fonts", "song_ready", "skips", "reveals", "saves", "link_readers", "online", "opens_right", "clean", *(["all_of_spotify"] if live else []))
+    checks = ("bridge", "lobby", "only_ours", "fonts", "song_ready", "skips", "reveals", "saves", "link_readers", "online", "opens_right", "clean", *(["all_of_spotify", "mix_plays"] if live else []))
     return 0 if out.exists() and all(found.get(k) for k in checks) else 1

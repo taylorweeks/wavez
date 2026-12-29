@@ -34,12 +34,12 @@ because its picks weren't random and its suggestions gave songs away.
 
 ```
 pip install -r requirements.txt && python app.py      # run the app
-cd tests && npm install && npx playwright install chromium && npm test    # everything, about 4 minutes
+cd tests && npm install && npx playwright install chromium && npm test    # everything, about a minute
 node run.js duels coop                                # only some (inside tests/)
 ```
 
-Screenshots from the tests land in `tests/out/`. Look at them after changing how something looks. The online tests share port 9111, so run
-one at a time.
+Screenshots from the tests land in `tests/out/`. Look at them after changing how something looks. `run.js` runs three side by side,
+each on its own port (`PEER_PORT`); a test started by itself uses 9111.
 
 ## Releasing
 
@@ -58,9 +58,13 @@ like buttons; things that aren't selected don't look selected. Descriptions are 
 **Nothing jumps during a round**: each part has its own place (`place()` hides one and keeps its space). The title box is always there.
 
 **First screen**: Solo or Duels, then "Paste playlist link" right below, always in the same place. Links only: no search, no suggested
-playlists, no file import. Recents only fill in the link. The number of rounds is chosen *after* Play, in the lobby, and so is your name.
+playlists, no file import. Recents only fill in the link (or links). The number of rounds is chosen *after* Play, in the lobby, and so is your name.
 
 **Playlists**: always load all of it before a game. If only part loads, say so and ask; never start as if it were whole.
+
+**Several playlists at once**, from any services: *Add another playlist* puts the link in a list and reads it right away, and Play mixes them all.
+Every song counts the same, whichever playlist it's from, and one that's on two of them is in once. It never starts while one is loading, failed, or
+partly loaded without a yes. A mix has its own memory of what has played (`mixed()`).
 
 **Randomness** (the reason this exists): rounds are drawn evenly from the whole playlist, never its first songs. Nothing repeats until every
 song has played, also between games and after closing. Rounds go from 1 to the number of songs, or ∞.
@@ -84,6 +88,7 @@ rename themselves, and can remove players.
   shows once everyone has it or the clips run out.
 - Time limits can be ∞, and then the host can replay a clip, for everyone. With a limit, Play just disappears.
 - **Only the host ever plays, replays or stops the song**, and everyone hears it (*Local*: from the host's device). Others don't see the button.
+- **Getting it right is unmistakable**: a big *You got it!* pops up on that player's own screen (`cheer()`), and stays as the green heading.
 - The list under a round shows only who got it, never misses or passes. A player's card says *passed* if they passed.
 
 **Never use the microphone.** Saying it is people talking to each other, not to the game.

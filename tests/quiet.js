@@ -4,4 +4,4 @@ let s=fs.readFileSync(path.join(__dirname,'..','page.html'),'utf8');
 for(const [a,b] of [['await findTrack(song)',"(window.__bad?.has(song.title) ? null : {preview: 'x', title: song.title})"],['audio: await loadAudio(track.preview)','audio: {duration: 30, length: 1, numberOfChannels: 1, sampleRate: 8000}'],['window.__test?.({','window.__test?.({nextRound, saved: () => saved, ']]){
   if(s.split(a).length!==2)throw Error('page.html no longer has exactly one: '+a);s=s.replace(a,()=>b);
 }
-fs.writeFileSync(path.join(out,'quiet.html'),s);
+const to=path.join(out,'quiet.html'),mine=to+'.'+process.pid;fs.writeFileSync(mine,s);fs.renameSync(mine,to);   // (whole at once: another test may be reading it)
