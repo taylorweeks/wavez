@@ -1,0 +1,19 @@
+// Rounds, results, and no repeats before the whole playlist has played
+const {chromium,mk,file,shot,broker,reqs,names}=require('./common.js');(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let p=await mk(b);await p.goto(file);
+ const ok=(n,c,x='')=>console.log(c?'ok  ':'FAIL',n,x);
+ // 200,000 shuffles of 20 songs: how often each song lands in each place, and which follows which
+ const z=await p.evaluate(()=>{const n=20,N=200000,at=Array.from({length:n},()=>Array(n).fill(0)),nx=Array.from({length:n},()=>Array(n).fill(0)),a=[...Array(n).keys()];for(let k=0;k<N;k++){const s=__blip.shuffle(a);s.forEach((v,i)=>{at[i][v]++;if(i)nx[s[i-1]][v]++})}
+  const e=N/n,e2=N/n;let c=0,c2=0;at.flat().forEach(o=>c+=(o-e)**2/e);nx.forEach((r,i)=>r.forEach((o,j)=>{if(i!==j)c2+=(o-e2)**2/e2}));return{c,c2,first:[Math.min(...at[0]),Math.max(...at[0])]}});
+ ok('every song equally likely in every place',Math.abs(z.c-361)<4*Math.sqrt(2*361),`chi2 ${z.c.toFixed(0)}, 361 expected; first place ${z.first} of 10000 expected`);ok('no song tends to follow another',Math.abs(z.c2-361)<4*Math.sqrt(2*380),`chi2 ${z.c2.toFixed(0)}`);
+ // a real game on a small playlist, closed and reopened halfway: nothing repeats until all have played
+ await p.goto('about:blank');const got=[];
+ const open=async()=>{await p.goto(file);const start=(p,songs)=>p.evaluate(x=>__blip.startGame({id:'t',title:'My songs',songs:x.map(l=>{const [a,t]=l.split(/ - (.*)/s);return{artist:a,title:t}})}),songs);await start(p,['Marigold Avenue','Tyre Swing','Glass Elevator','Cold Coffee','Half Past Never','Song number 10','Not A Song'].map((t,i)=>['The Lantern Club','Oda Reyes','Night Bus','Night Bus','Juno Vale','Band 10','Zzz'][i]+' - '+t));};
+ const one=async()=>{await p.waitForSelector('#play:not([disabled])');got.push(await p.evaluate(()=>__blip.state().round.song.title));};
+ const begin=async n=>{await p.waitForSelector('#begin:not([disabled])');await p.evaluate(n=>__blip.setRounds(n),n);await p.click('#begin')};const title=()=>p.evaluate(()=>__blip.state().round.song.title);
+ const next=async()=>{await p.click('#giveUp');const l=await p.textContent('#next');await p.click('#next');return l};
+ await open();ok('starts at 7 songs or fewer',(await p.inputValue('#rounds'))==='7',await p.textContent('#roundsNote'));for(let i=0;i<3;i++)await p.click('#fewer');ok('fewer',(await p.inputValue('#rounds'))==='4');for(let i=0;i<4;i++)await p.click('#more');ok('past the last song it’s endless',(await p.inputValue('#rounds'))==='∞',await p.textContent('#roundsNote'));await p.fill('#rounds','3');ok('typed',await p.evaluate(()=>__blip.state().of)===3);
+ await p.click('#begin');for(let i=0;i<3;i++){await one();const l=await next();if(i===2)ok('last round leads to the results',l==='See results'&&await p.isVisible('#endTitle'),await p.textContent('#endTitle'))}await p.screenshot({path:shot('E1.png')});
+ // reopened: those 3 don't come back before the rest, and a full game has every song once
+ await open();await begin(7);const g2=[];for(let i=0;i<7;i++){await p.waitForSelector('#play:not([disabled])');g2.push(await title());if(await next()==='See results')break}ok('a full game: every song once, the unplayable one left out',g2.length===6&&new Set(g2).size===6,g2.join(', '));ok('the 3 not heard yet came first',g2.slice(0,3).every(t=>!got.includes(t)));
+ await p.click('#again');await begin(0);const g3=[];for(let i=0;i<18;i++){await p.waitForSelector('#play:not([disabled])');g3.push(await title());await p.click('#giveUp');await p.click('#next')}ok('endless: all 6, then all 6 again',[0,6,12].every(k=>new Set(g3.slice(k,k+6)).size===6)&&g3.every((t,i)=>t!==g3[i-1]),g3.join(', '));
+ await p.waitForSelector('#play:not([disabled])');await p.click('#giveUp');await p.click('#endGame');ok('end when you like',await p.isVisible('#endTitle'),await p.textContent('#endTitle'));ok('errors',!p.errs.length,p.errs.join());await b.close()})()

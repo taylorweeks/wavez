@@ -5,3 +5,6 @@ dist2/
 build.json
 *.spec
 *.dmg
+node_modules/
+tests/out/
+tests/package-lock.json

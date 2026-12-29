@@ -57,6 +57,7 @@ the `gh-pages` branch once: that's where duel links open.
 - `sources.py` reads playlist links from other services, with yt-dlp and ytmusicapi, and `spotify_all.py` long Spotify ones. When a service changes and its links stop
   working, raise their versions in `requirements.txt`.
 - `updates.py` keeps the installed app current from this repository's releases; `check_update.py` checks that it does.
+- `tests/` checks the game itself in a browser: `cd tests && npm install && npx playwright install chromium && npm test`.
 - `self_test.py` plays a round in the built app. Try it with `python app.py --self-test result.json`.
 
 Run it with `pip install -r requirements.txt`, then `python app.py`. A push to `main` builds and releases both downloads.
