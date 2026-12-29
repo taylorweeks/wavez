@@ -62,6 +62,10 @@ playlists, no file import. Recents only fill in the link (or links). The number 
 
 **Playlists**: always load all of it before a game. If only part loads, say so and ask; never start as if it were whole.
 
+**Remembered playlists** (the app only): one read before opens the lobby at once, as it was, and is read again meanwhile. Start waits for that,
+unless *Start with these* is pressed. If it can't be checked, it says so. (`app.py` keeps them in `playlists/`, only ones read whole; `list.check`
+in `page.html`.)
+
 **Several playlists at once**, from any services: *Add another playlist* puts the link in a list and reads it right away, and Play mixes them all.
 Every song counts the same, whichever playlist it's from, and one that's on two of them is in once. It never starts while one is loading, failed, or
 partly loaded without a yes. A mix has its own memory of what has played (`mixed()`).
@@ -100,6 +104,8 @@ rename themselves, and can remove players.
 - **Online play** is WebRTC through PeerJS's free service, with no server of ours. Everyone follows the host's clock (`hostClock`), and each
   clip is scheduled a moment ahead (`soon()`). The host decides everything; what guests send is checked and clipped.
 - **Players keep their place in `G.duel.players`** for the whole game, as that index is who they are. Removed ones are marked `out`.
+- **Screens stay on during a game** (`stayAwake()`). An iPhone allows it only from a tap, so it's asked for with Join. A phone that slept reconnects
+  the moment it's looked at (`net.back`).
 - **App and page must match**: a host's app and a friend's page can be different versions just after a release. Check for that when
   changing messages between them.
 - **Spotify**: the page it offers other sites (`/embed/`) lists at most 100 songs, counting ones that can't be played, so with 50 or more
@@ -116,5 +122,6 @@ rename themselves, and can remove players.
 
 ## Not tested yet
 
+- Keeping the screen on, on a real phone (the tests use a stand-in for it).
 - Duels and co-op between two different home networks. Strict work or school networks may block them.
 - Once, in about 20 runs, players in a test got stuck joining a lobby. It couldn't be made to happen again.

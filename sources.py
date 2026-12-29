@@ -245,12 +245,23 @@ HOSTS: tuple[tuple[str, Callable[[urllib.parse.SplitResult], dict[str, Any]]], .
 )  # fmt: skip
 
 
-def songs_from(url: str) -> dict[str, Any]:
-    """{title, songs: [{title, artist, raw?, isrc?}]}, or {deezer: id}, or {error}."""
+def _tidy(url: str) -> str:
     url = re.sub(r"^spotify:(playlist|album):", r"https://open.spotify.com/\1/", url.strip())
     if not re.match(r"https?://", url):
         url = "https://" + url
-    url = re.sub(r"^http://", "https://", url)
+    return re.sub(r"^http://", "https://", url)
+
+
+def place(url: str) -> str:
+    """What a link points at, without the parts that differ each time it's shared."""
+    link = urllib.parse.urlsplit(_tidy(url))
+    listed = urllib.parse.parse_qs(link.query).get("list", [""])[0]
+    return f"{(link.hostname or '').removeprefix('www.')}{link.path.rstrip('/')}" + (f"?{listed}" if listed else "")
+
+
+def songs_from(url: str) -> dict[str, Any]:
+    """{title, songs: [{title, artist, raw?, isrc?}]}, or {deezer: id}, or {error}."""
+    url = _tidy(url)
     try:
         link = urllib.parse.urlsplit(url)
         way = next((way for host, way in HOSTS if _within(url, host)), None)

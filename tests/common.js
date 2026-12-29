@@ -36,4 +36,4 @@ async function mk(b,{cors=true,down=false,opts={}}={}){
 }
 // People find each other through PeerJS's service; the tests run their own, on this port
 function broker(){require('peer').PeerServer({port,host:'127.0.0.1',path:'/p'});return new Promise(r=>setTimeout(r,500))}
-module.exports={chromium,mk,file,reqs,names,shot,out,broker};
+module.exports={port,chromium,mk,file,reqs,names,shot,out,broker};

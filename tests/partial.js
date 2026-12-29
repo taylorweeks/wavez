@@ -2,7 +2,7 @@
 const {chromium,shot,out}=require('./common.js');require('./quiet.js');const ok=(n,v,x)=>console.log(v?'ok  ':'FAIL',n,x??'');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1180,height:780}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_/.test(m.text())&&errs.push(m.text()));
 await p.addInitScript(()=>{window.__test=o=>window.B=o;window.WAVEZ={saved:{},errors:[]};window.full=false;const songs=n=>Array.from({length:n},(_,i)=>({title:'Tune '+i+'x',artist:'Band '+i%700}));
- window.pywebview={api:{deezer:async()=>'{}',preview:async()=>'',restart:async()=>1,save:async()=>1,read_link:async()=>JSON.stringify(window.full?{title:'∞',songs:songs(3524)}:{title:'∞',songs:songs(1200),part:3524})}}});
+ window.pywebview={api:{deezer:async()=>'{}',preview:async()=>'',restart:async()=>1,save:async()=>1,read_link:async(url,kept)=>kept?'null':JSON.stringify(window.full?{title:'∞',songs:songs(3524)}:{title:'∞',songs:songs(1200),part:3524})}}});
 await c.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());await p.goto('file://'+out+'/quiet.html');
 const link='https://open.spotify.com/playlist/0123456789012345678901';await p.fill('#find',link);await p.click('#findForm button');await p.waitForTimeout(500);
 ok('a part of it never starts by itself',!await p.isVisible('#card')&&(await p.textContent('#findMsg')).includes('1,200 of 3,524'),await p.textContent('#findMsg')+' '+errs.join());await p.screenshot({path:shot('PT.png')});

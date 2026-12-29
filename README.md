@@ -17,7 +17,7 @@ The first time, the app moves itself into **Applications** on a Mac, or into you
 menu and desktop shortcuts, and opens from there. After that it keeps
 itself current: a newer version is downloaded while it's open, and in place the next time you open it.
 
-**Playlists.** Paste a link from Spotify, Apple Music, YouTube, YouTube Music, SoundCloud or Deezer. *Add another playlist* mixes several, also from different services. Songs play as 30-second previews from Deezer, whose
+**Playlists.** Paste a link from Spotify, Apple Music, YouTube, YouTube Music, SoundCloud or Deezer. *Add another playlist* mixes several, also from different services. The app remembers them, so they open at once the next time, and checks them for changes. Songs play as 30-second previews from Deezer, whose
 [terms](https://developers.deezer.com/termsofuse) allow private, non-commercial use only.
 
 **Order.** Songs come in a true shuffle: every song in the playlist is as likely as any other, however popular, and none

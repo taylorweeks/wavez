@@ -95,7 +95,7 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 
 .again{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 /* lobby and results */
-#card[data-at=lobby]>:not(.what,#setup,.party,#setupDuel,#lobbyPeople,#roundsBox,#begin,.msg),#card[data-at=end]>:not(.what,#finish,.msg,.party),#card[data-at=play]:not(.managing)>#lobbyPeople,#card[data-at=play]>:is(#setup,#setupDuel,#roundsBox,#begin,#finish,#partyOpen),#card[data-at=play] :is(#partyHost,#partyOpen),#card[data-at=end] :is(#partyHost,#partyOpen){display:none!important}
+#card[data-at=lobby]>:not(.what,#setup,.party,#setupDuel,#lobbyPeople,#roundsBox,#begin,#skipCheck,.msg),#card[data-at=end]>:not(.what,#finish,.msg,.party),#card[data-at=play]:not(.managing)>#lobbyPeople,#card[data-at=play]>:is(#setup,#setupDuel,#roundsBox,#begin,#skipCheck,#finish,#partyOpen),#card[data-at=play] :is(#partyHost,#partyOpen),#card[data-at=end] :is(#partyHost,#partyOpen){display:none!important}
 #count{text-align:center;font-weight:800;font-size:20px}#count:empty{display:none}
 #setup .soft,#finish .soft{margin-top:6px}
 .big{min-height:60px;font-size:19px}
@@ -103,7 +103,7 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 #roundsBox.told>:not(p){display:none}#endNote:empty{display:none}
 #finish{display:grid;gap:18px}#finish>p{margin-top:-12px}
 .ranking{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ranking li{display:flex;gap:14px;align-items:center;min-height:56px;padding:0 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.ranking b{flex:1;overflow-wrap:anywhere}.ranking .best{border-color:var(--go-text);color:var(--go-text)}.ranking em{font-style:normal;font-weight:800;color:var(--go-text)}.boardTitle{font-size:18px;margin:0 0 10px}#board .boardTitle{margin-top:4px}
-#inviteMore{justify-self:center}
+#inviteMore,#skipCheck{justify-self:center}
 
 /* duel */
 .calls{text-align:center;padding-block:14px}
@@ -220,6 +220,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <p id="roundsNote"></p>
     </div>
     <button type="button" class="btn main big" id="begin">Start game</button>
+    <button type="button" class="link" id="skipCheck" hidden>Start with these</button>
     <div id="finish">
       <h1 id="endTitle"></h1><p class="soft" id="endNote"></p>
       <h2 class="boardTitle">Leaderboard</h2>
@@ -549,7 +550,7 @@ function heard(g, song) {
 }
 const queueUp = g => { g.pending = prepare(g); g.pending.catch(() => {}); };
 
-function startGame({id, title, link, songs, challengeId}) {
+function startGame({id, title, link, songs, challengeId, missed}) {
   const seen = new Map();
   for (const s of songs) { const k = key(s) + '|' + norm(s.artist); if (s.title && !seen.has(k)) seen.set(k, s); }
   const pool = [...seen.values()];
@@ -557,7 +558,7 @@ function startGame({id, title, link, songs, challengeId}) {
   stop(); busy++;
   const had = new Set(saved.heard[id]), left = pool.filter(s => !had.has(mark(s)));
   if (!left.length) delete saved.heard[id];
-  G = {id, title, link, pool, queue: shuffle(left.length ? left : pool), played: 0, at: 'lobby', no: 0, gone: new Set(), of: saved.rounds > pool.length ? pool.length : saved.rounds};
+  G = {id, title, link, pool, check: missed ? 'missed' : '', queue: shuffle(left.length ? left : pool), played: 0, at: 'lobby', no: 0, gone: new Set(), of: saved.rounds > pool.length ? pool.length : saved.rounds};
   if (saved.mode === 'duel') G.duel = {...saved.duel, players: [{name: myName(), score: 0, here: true, watch: saved.duel.watch}, ...(net?.guests || []).map((g, i) => (g.i = i + 1, {name: g.name, score: 0, here: true, token: g.token}))]};
   G.n = rounds += 1000;
   if (challengeId) { const c = songs.find(s => String(s.id) === challengeId); if (c) { G.challenge = pool.find(s => sameSong(s, c)); G.queue = G.queue.filter(s => s !== G.challenge); } }
@@ -590,14 +591,15 @@ $('endless').onclick = () => setRounds(G.of ? 0 : Math.min(10, G.pool.length));
 $('rounds').oninput = () => { const v = $('rounds').value.trim(), n = parseInt(v, 10); if (v === '∞' || n > 0) setRounds(v === '∞' ? 0 : n); };
 $('rounds').onfocus = () => $('rounds').select(); $('rounds').onblur = () => draw();
 $('begin').onclick = () => {
-  if (G.duel && !enough()) return; ctx.resume();
+  if ((G.duel && !enough()) || G.check === 'on') return; ctx.resume();
   Object.assign(G, {at: 'play', no: 0, gone: new Set(), played: 0}); if (G.duel) for (const p of G.duel.players) p.score = 0;
   tellGame(); nextRound();
 };
 $('manage').onclick = () => { $('card').classList.toggle('managing'); draw(); };
 function endGame() { stop(); G.at = 'end'; clearRound(); tellGame(); draw(); $('again').focus({preventScroll: true}); }
 $('endGame').onclick = endGame;
-$('again').onclick = () => { G.at = 'lobby'; tellGame(); draw(); };
+$('again').onclick = () => { if (G.newer) return renew(G.newer); G.at = 'lobby'; tellGame(); draw(); };
+$('skipCheck').onclick = () => { G.check = ''; $('begin').onclick(); };
 $('inviteMore').onclick = async () => {
   if (!G.duel && !party) partyOpen();
   for (let i = 0; i < 40 && !(G?.duel ? net : party)?.link; i++) await wait(150);
@@ -606,14 +608,15 @@ $('inviteMore').onclick = async () => {
 function drawGame() {   // the lobby and the results; a round draws itself
   $('card').dataset.at = G.at; const host = away() ? (G.duel ? nameOf(0) : G.host) : '', songs = G.pool.length || G.size, of = G.of;
   $('setupTitle').textContent = away() ? `${host}’s ${G.duel ? 'duel' : 'co-op game'}` : G.duel ? 'Your duel' : 'New game';
-  $('setupNote').textContent = away() ? `Waiting for ${host} to start.` : plural(songs, 'song');
+  $('setupNote').textContent = away() ? `Waiting for ${host} to start.` : plural(songs, 'song') + ({on: ` from last time. ${G.checked || ''}`, missed: ' from last time. Couldn’t check for changes.', new: '. Updated just now.'}[G.check] || '');
   $('setupDuel').hidden = !G.duel || away(); $('lobbyPeople').hidden = !G.duel;
   if (G.duel) $('lobbyPeople').replaceChildren(...drawPeople(G.duel.players.map((p, i) => ({...p, host: !i})).filter(p => p.here), G.duel.players.filter(p => p.here).findIndex(p => p === G.duel.players[seat()])));
   if (document.activeElement !== $('rounds') || !of) $('rounds').value = of || '∞';
   $('rounds').readOnly = away(); $('fewer').hidden = $('more').hidden = $('endless').hidden = away(); $('fewer').disabled = of === 1; $('endless').classList.toggle('main', !of);
   $('roundsBox').classList.toggle('told', away());
   $('roundsNote').textContent = of ? (away() ? plural(of, 'round') : 'One song per round.') : `${away() ? 'Endless: plays' : 'Plays'} until ${host || 'you'} end${host ? 's' : ''} it.`;
-  $('begin').hidden = away(); $('begin').disabled = !!G.duel && !enough(); $('begin').textContent = G.duel && !enough() ? 'Waiting for another player' : 'Start game';
+  $('begin').hidden = away(); const alone = !!G.duel && !enough(), checking = G.check === 'on';
+  $('begin').disabled = alone || checking; $('begin').textContent = alone ? 'Waiting for another player' : checking ? 'Checking for changes…' : 'Start game'; $('skipCheck').hidden = away() || alone || !checking;
   $('count').textContent = G.no ? `Round ${G.no}${of ? ` of ${of}` : ''}` : '';
   $('next').textContent = lastRound() ? 'See results' : 'Next round'; $('endGame').hidden = away() || lastRound(); $('inviteMore').hidden = away() || G.at !== 'play' || (!G.duel && !party); if (!$('inviteMore').textContent.startsWith('Link copied')) $('inviteMore').textContent = 'Copy invite link';
   const crowd = !!G.duel && !away() && G.at === 'play' && net?.guests?.length > 0; if (!crowd) $('card').classList.remove('managing');
@@ -1014,6 +1017,20 @@ const pageLink = () => location.protocol.startsWith('http') && !APP ? location.o
 const PEER = window.WAVEZ_PEER || {};   // (tests use a broker of their own)
 const code = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const short = (v, n) => String(v ?? '').slice(0, n);
+// A phone that goes to sleep drops out of the game, so the screen stays on for as long as there's one. (An iPhone only allows it from a
+// tap; and any of them lets go when the page is out of sight, so it's asked for again)
+let awake = null, waking = false;
+async function stayAwake() {
+  const want = () => !document.hidden && !!(net || party || G);
+  if (!want()) { awake?.release().catch(() => {}); awake = null; return; }
+  if (awake || waking || !navigator.wakeLock) return;
+  waking = true;
+  try { const lock = await navigator.wakeLock.request('screen'); lock.onrelease = () => { if (awake === lock) awake = null; }; awake = lock; } catch {}
+  waking = false; if (!want()) stayAwake();
+}
+for (const e of ['click', 'keydown']) document.addEventListener(e, stayAwake);
+document.addEventListener('visibilitychange', () => { stayAwake(); if (!document.hidden) net?.back?.(); });
+setInterval(stayAwake, 10000);
 function netClose() { const n = net; net = null; clearInterval(n?.beat); n?.peer?.destroy(); }
 function netHost() {
   if (net?.me === 0) { for (const g of net.guests) netHello(g); return draw(); }
@@ -1113,11 +1130,13 @@ function netJoin(id, name, me) {
     joinSay(e.type === 'peer-unavailable' ? 'That game isn’t open. Ask your friend to keep their window open, or to send a new link.' : 'Can’t connect. Check your internet connection and try again.', true);
   });
   setTimeout(() => { if (net === n && !n.conn && !G && $('joinGo').disabled) joinSay('Your two networks won’t connect directly. Try another network, such as a phone’s hotspot.', true); }, 20000);
-  n.beat = setInterval(() => {
+  const beat = () => {
     const now = performance.now();
     if (linked()) { ping(); if (now - n.heard > 9000 || !n.conn.open) netGone(); }
     else if (G && now - n.tried > 6000 && !peer.disconnected) dial();
-  }, 2000);
+  };
+  n.beat = setInterval(beat, 2000);
+  n.back = () => { beat(); if (net === n && !linked()) { n.tried = -1e9; if (peer.disconnected && !peer.destroyed) peer.reconnect(); beat(); } };   // (looked at again: no waiting)
 }
 // The song goes straight from the host to everyone else, the next one while this one plays: their browsers needn't reach Deezer
 function giveSong(conn, id, audio) {
@@ -1324,7 +1343,7 @@ function showJoin(id, as) {
 $('joinForm').onsubmit = e => {
   e.preventDefault(); ctx.resume();   // (this click lets the page make sound later)
   const name = $('joinName').value.trim(); if (!name) { tell('joinMsg', 'Type your name first.', true); return $('joinName').focus(); }
-  saved.name = name; save(); netJoin(joining, name, joinAs);
+  saved.name = name; save(); netJoin(joining, name, joinAs); stayAwake();
 };
 $('joinNo').onclick = () => { netClose(); show('pick'); };
 
@@ -1399,7 +1418,7 @@ function show(view) {   // pick | join | game
   $('card').hidden = $('controls').hidden = $('change').hidden = !game; $('changeText').textContent = away() ? 'Leave' : 'Back';
   if (!game) { stop(); G = null; drawQuick(); $('joinGo').disabled = false; tell('joinMsg', ''); }
   if (view === 'pick') try { history.replaceState(null, '', location.pathname + location.search); } catch {}
-  draw(); scrollTo(0, 0);
+  draw(); scrollTo(0, 0); stayAwake();
 }
 
 /* ---------- guess box: no list of songs, as that gives them away. What was typed is matched to one, shown, and submitted again ----------
@@ -1521,18 +1540,35 @@ async function readList(job) {
 async function readDeezer(id, job) {
   try {
     const p = await deezer('playlist/' + id), songs = [...(p.tracks?.data || [])], total = Math.min(p.nb_tracks || songs.length, 5000);
-    while (songs.length < total && !job.gone) {
-      job.note(`Loading songs, ${songs.length} of ${total}`);
-      const page = await deezer(`playlist/${id}/tracks`, {index: songs.length, limit: 100});
-      if (!page.data?.length) break;
-      songs.push(...page.data);
-    }
+    const rest = [], pages = []; for (let at = songs.length; at && at < total; at += 100) rest.push(at);
+    let got = songs.length;
+    const load = async () => {   // (several of these at once; the pages are put in order after)
+      while (rest.length && !job.gone) {
+        job.note(`Loading songs, ${got} of ${total}`);
+        const at = rest.shift(), {data = []} = await deezer(`playlist/${id}/tracks`, {index: at, limit: 100});
+        pages.push([at, data]); got += data.length;
+      }
+    };
+    await Promise.all([load(), load(), load(), load()]);
+    for (const [, data] of pages.sort((a, b) => a[0] - b[0])) songs.push(...data);
     return {id: String(id), title: p.title, link: String(id), url: listUrl(id), songs: songs.map(toSong)};
   } catch (e) { throw failed(e instanceof NetError ? NOREACH : 'Can’t open that playlist. It may be private or deleted. Set it to public in Deezer and try again.'); }
 }
 let turn = Promise.resolve(), reader = null;   // the app reads other services' playlists (sources.py), one after the other
-window.linkProgress = (done, of) => { if (reader && !reader.gone) reader.note(`Reading the playlist, ${done} of ${of} songs`); };
+window.linkProgress = (done, of) => {
+  if (G?.check === 'on') { G.checked = `Checked ${done.toLocaleString()} of ${of.toLocaleString()}.`; if (G.at === 'lobby') draw(); }
+  if (reader && !reader.gone) reader.note(`Reading the playlist, ${done} of ${of} songs`);
+};
+// One it has read before is there at once, as it was, with {check}: it's read again meanwhile, and that gives it as it is now, or
+// as it was with {missed} when it can't be read
 async function readOther(job) {
+  let kept = null; try { kept = JSON.parse(await (await bridge).read_link(job.url, true)); } catch {}
+  if (job.gone) return null;
+  const now = readNow(job); if (!kept) return now;
+  const list = {id: 'link:' + job.url, title: kept.title, url: job.url, songs: kept.songs}, old = {...list, missed: true};
+  return {...list, check: now.then(l => l && l.part === undefined ? l : old, () => old)};
+}
+async function readNow(job) {
   const before = turn; turn = new Promise(ok => job.free = ok);
   await before; let got;
   try {
@@ -1552,10 +1588,13 @@ let lists = [], starting = 0;   // [{url, list, bad, ok, text}]; starting: Play 
 function addList(url) { const l = {url}; lists.push(l); loadList(l); }
 async function loadList(l) {
   Object.assign(l, {list: null, bad: '', ok: false, text: 'Loading…', note: t => { l.text = t; drawLists(); }}); drawLists();
-  try { const list = await readList(l); if (l.gone) return; l.list = list; l.ok = list.part === undefined; }
+  try {
+    const list = await readList(l); if (l.gone) return; l.list = list; l.ok = list.part === undefined; follow(l);
+  }
   catch (e) { if (l.gone) return; l.bad = e.say || 'Couldn’t read that playlist. Try again.'; }
   drawLists(); goOn();
 }
+function follow(l) { const {list} = l; list.check?.then(now => { if (!l.gone && l.list === list) { l.list = now; drawLists(); } }); }
 function removeList(l) { drop(l); lists = lists.filter(x => x !== l); tell('findMsg', ''); drawLists(); if (lists.length) goOn(); else starting = 0; }
 const goOn = () => { if (starting && starting === busy) startLists(); };
 function drawLists() {
@@ -1563,7 +1602,7 @@ function drawLists() {
   $('lists').replaceChildren(...lists.map(l => {
     const title = l.list?.title || `${service(l.url)} playlist`, part = l.list && !l.ok;
     return el('li', {className: l.bad || part ? 'bad' : ''},
-      el('span', {}, el('b', {textContent: title}), el('small', {textContent: l.bad || (part ? partly(l.list) : l.list ? `${service(l.url)}, ${plural(l.list.songs.length, 'song')}` : l.text)})),
+      el('span', {}, el('b', {textContent: title}), el('small', {textContent: l.bad || (part ? partly(l.list) : l.list ? `${service(l.url)}, ${plural(l.list.songs.length, 'song')}${l.list.check ? '. Checking for changes…' : l.list.missed ? '. Couldn’t check for changes.' : ''}` : l.text)})),
       ...(l.bad || part ? [choice('Try again', () => { tell('findMsg', ''); loadList(l); })] : []), ...(part ? [choice('Use these', () => { l.ok = true; tell('findMsg', ''); drawLists(); goOn(); })] : []),
       el('button', {type: 'button', className: 'oust', textContent: '×', title: `Remove ${title}`, ariaLabel: `Remove ${title}`, onclick: () => removeList(l)}));
   }));
@@ -1577,7 +1616,8 @@ function mixed(all) {
     for (const s of fresh) { const k = key(s); if (by.has(k)) by.get(k).push(s); else by.set(k, [s]); }
     songs.push(...fresh);
   }
-  return {id: 'mix:' + all.map(l => l.id).sort().join(' '), title: all.length === 2 ? `${all[0].title} + ${all[1].title}` : `${all[0].title} + ${all.length - 1} more`, songs, urls: all.map(l => l.url)};
+  return {id: 'mix:' + all.map(l => l.id).sort().join(' '), title: all.length === 2 ? `${all[0].title} + ${all[1].title}` : `${all[0].title} + ${all.length - 1} more`, songs, urls: all.map(l => l.url), missed: all.some(l => l.missed),
+    check: all.some(l => l.check) ? Promise.all(all.map(l => l.check || l)).then(mixed) : undefined};
 }
 function startLists() {
   if (lists.some(l => !l.list && !l.bad)) { starting = busy; return tell('findMsg', 'Starting as soon as every playlist has loaded…'); }
@@ -1589,7 +1629,15 @@ function startLists() {
 function start(list, challengeId) {
   try { startGame({...list, challengeId}); } catch { return tell('findMsg', lists.length > 1 ? 'Those playlists need at least two different songs.' : 'That playlist needs at least two different songs.', true); }
   remember({id: list.id, title: list.title, ...(list.urls ? {links: list.urls} : {link: list.url})}); tell('findMsg', '');
+  if (!list.check) return;
+  const g = G, names = l => JSON.stringify(l.songs.map(s => [s.title, s.artist])); g.check = 'on'; draw();
+  list.check.then(now => {
+    if (G !== g) return;
+    if (names(now) === names(list)) { g.check = now.missed ? 'missed' : ''; draw(); }
+    else if (g.at === 'lobby') renew(now); else g.newer = now;   // (a game that's on goes on with what it has)
+  });
 }
+function renew(list) { start(list); if (!list.missed) G.check = 'new'; draw(); }
 let opening = null;
 async function openList(url, challengeId) {   // Play, with a link in the box
   const me = ++busy; drop(opening);
@@ -1598,7 +1646,7 @@ async function openList(url, challengeId) {   // Play, with a link in the box
   if (me !== busy || !list) return;
   const go = () => {
     if (!lists.length) return start(list, challengeId);
-    lists.push({url, list, ok: true}); $('find').value = ''; drawLists(); startLists();
+    const l = {url, list, ok: true}; lists.push(l); follow(l); opening = null; $('find').value = ''; drawLists(); startLists();
   };
   if (list.part === undefined) return go();
   tell('findMsg', partly(list), true);   // never started as if it were all of it

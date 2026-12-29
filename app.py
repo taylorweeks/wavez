@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import hashlib
 import json
 import os
 import plistlib
@@ -117,16 +118,49 @@ def preview(url: str) -> str | None:
         return None
 
 
-def read_link(url: str) -> str:
-    """The songs of a playlist on another service (sources.py), as JSON."""
+REMEMBERED = 40  # playlists
+
+
+def _remembered(url: str) -> Path:
     import sources
+
+    folder = base() / "playlists"
+    folder.mkdir(exist_ok=True)
+    return folder / (hashlib.sha256(sources.place(url).encode()).hexdigest()[:24] + ".json")
+
+
+def _remember(url: str, got: dict[str, Any]) -> None:
+    """Keeps a playlist that was read whole; the ones not read for longest are dropped."""
+    if not got.get("songs") or "part" in got or "error" in got:
+        return
+    with contextlib.suppress(OSError):
+        file = _remembered(url)
+        fresh = file.with_suffix(f".{threading.get_ident()}.new")
+        fresh.write_text(json.dumps(got), encoding="utf-8")
+        os.replace(fresh, file)
+        for old in sorted(file.parent.glob("*.json"), key=lambda f: f.stat().st_mtime, reverse=True)[REMEMBERED:]:
+            old.unlink()
+
+
+def read_link(url: str, kept: bool = False) -> str:
+    """The songs of a playlist on another service (sources.py), as JSON. kept: as they were when it was last read, or null."""
+    import sources
+
+    if kept:
+        try:
+            got = json.loads(_remembered(url).read_text(encoding="utf-8"))
+            return json.dumps(got if isinstance(got, dict) and got.get("songs") else None)
+        except (OSError, ValueError):
+            return "null"
 
     def tell(done: int, of: int) -> None:
         with contextlib.suppress(Exception):
             webview.windows[0].evaluate_js(f"window.linkProgress && linkProgress({done}, {of})")
 
     sources.tell = tell
-    return json.dumps(sources.songs_from(url))
+    got = sources.songs_from(url)
+    _remember(url, got)
+    return json.dumps(got)
 
 
 def restart() -> None:
