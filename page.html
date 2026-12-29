@@ -1453,7 +1453,7 @@ function tell(id, t, bad) { $(id).textContent = t; $(id).className = 'msg' + (ba
 function remember(r) { saved.recent = [r, ...saved.recent.filter(x => x.id !== r.id)].slice(0, 5); save(); }
 function drawQuick() {
   saved.recent = saved.recent.filter(p => !p.songs); $('quick').hidden = !saved.recent.length;
-  $('quick').replaceChildren(el('span', {textContent: 'Recent'}), ...saved.recent.map(p => el('button', {type: 'button', textContent: p.title, onclick: () => p.link ? openLink(p.link) : openPlaylist(p.id)})));
+  $('quick').replaceChildren(el('span', {textContent: 'Recent'}), ...saved.recent.map(p => el('button', {type: 'button', textContent: p.title, onclick: () => { $('find').value = p.link || 'https://www.deezer.com/playlist/' + p.id; tell('findMsg', ''); $('findForm').querySelector('button').focus(); }})));
 }
 let busy = 0;
 window.linkProgress = (done, of) => { if ($('findMsg').textContent.startsWith('Reading')) tell('findMsg', `Reading the playlist, ${done} of ${of} songs`); };

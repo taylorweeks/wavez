@@ -192,9 +192,7 @@ def run_window(work: Any = None) -> None:
     storage = base() / "window"
     storage.mkdir(exist_ok=True)
     # Windows takes the app's own icon; and only Edge's web view there (the old Internet Explorer one can't show this)
-    # (a Mac's web view says it's no browser Spotify knows, and gets no page)
-    agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15"
-    webview.start(work, user_agent=agent if sys.platform == "darwin" else None, gui="edgechromium" if sys.platform == "win32" else None, private_mode=False,
+    webview.start(work, gui="edgechromium" if sys.platform == "win32" else None, private_mode=False,
                   storage_path=str(storage), icon=None if sys.platform == "win32" else str(bundled("icon.png")))  # fmt: skip
 
 

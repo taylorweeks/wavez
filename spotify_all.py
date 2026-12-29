@@ -1,11 +1,13 @@
 """Every song of a long Spotify playlist. The page Spotify offers to other sites stops at 100, but its own page for a public
-playlist has them all, drawn a screenful at a time as you scroll. So that page is opened in a window of the app's kept
-out of the way, signed in to nothing, and read from top to bottom."""
+playlist has them all, drawn a screenful at a time as you scroll. So that page is opened out of sight, signed in to
+nothing, and read from top to bottom."""
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
+import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -15,7 +17,7 @@ import webview
 PAGE = "https://open.spotify.com/playlist/"
 FIRST_SONGS_SECONDS = 30.0  # the page not showing a song this long after it was opened: given up on
 STUCK_SECONDS = 12.0  # nor a new one this long
-SHOW_SECONDS = 7.0  # a page out of sight may stand still: it's shown when it has for this long
+AWAY_SECONDS = 300.0  # but this long while the app itself is out of sight, as the page may stand still until it's back
 
 # Reads the songs now drawn, then scrolls to the first one not read yet. Its answer: how many rows there are, how many were
 # read, and the songs new since last time, each by its row.
@@ -48,13 +50,87 @@ READ = """(() => {
 })()"""
 
 
-def out_of_the_way() -> dict[str, Any]:
-    """Where its window is kept meanwhile. Not hidden, as then nothing is drawn, and so nothing can be read."""
-    if sys.platform != "darwin":
-        return {"x": -12000, "y": 0}
-    # a Mac has every window on a screen, and draws only what shows: so all but a sliver is past the last screen's edge
-    last = max(webview.screens, key=lambda screen: screen.x + screen.width)
-    return {"screen": last, "x": int(last.width) - 4, "y": 60}
+class InWindow:
+    """The page in a window of its own, off the screen. (Not hidden: then nothing is drawn, and so nothing can be read.)"""
+
+    def __init__(self, url: str) -> None:
+        self.window: Any = webview.create_window("Reading the playlist", url, width=1100, height=1000, focus=False, x=-12000, y=0)
+
+    def run(self, script: str) -> Any:
+        return self.window.run_js(script)
+
+    def close(self) -> None:
+        self.window.destroy()
+
+
+class Behind:
+    """On a Mac, the page behind the game in the app's own window, which covers it. (There a second window can't be off the
+    screen, and becomes a tab when the app fills the screen.)"""
+
+    # (a Mac's web view says it's no browser Spotify knows, and gets no page)
+    AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15"
+
+    def __init__(self, url: str) -> None:
+        self.view: Any = None
+        self._on_main(lambda: self._open(url))
+
+    @staticmethod
+    def _on_main(work: Callable[[], None]) -> None:
+        """Windows and pages may only be touched from the app's main thread."""
+        from PyObjCTools import AppHelper
+
+        done, failed = threading.Event(), []
+
+        def do() -> None:
+            try:
+                work()
+            except Exception as exc:
+                failed.append(exc)
+            finally:
+                done.set()
+
+        AppHelper.callAfter(do)
+        if not done.wait(20):
+            raise TimeoutError("the app's window doesn't answer")
+        if failed:
+            raise failed[0]
+
+    def _open(self, url: str) -> None:
+        import AppKit
+        import WebKit
+
+        game = webview.windows[0].native.contentView()
+        config = WebKit.WKWebViewConfiguration.alloc().init()
+        config.setWebsiteDataStore_(WebKit.WKWebsiteDataStore.nonPersistentDataStore())
+        size = AppKit.NSMakeRect(0, 0, 1100, game.frame().size.height)
+        self.view = WebKit.WKWebView.alloc().initWithFrame_configuration_(size, config)
+        self.view.setCustomUserAgent_(self.AGENT)
+        # (so it's read on when other windows cover the app; a Mac that doesn't know this goes on once the app is seen again)
+        with contextlib.suppress(Exception):
+            self.view._setWindowOcclusionDetectionEnabled_(False)
+        game.superview().addSubview_positioned_relativeTo_(self.view, AppKit.NSWindowBelow, game)
+        self.view.loadRequest_(AppKit.NSURLRequest.requestWithURL_(AppKit.NSURL.URLWithString_(url)))
+
+    def run(self, script: str) -> Any:
+        got: list[Any] = []
+        done = threading.Event()
+
+        def answer(result: Any, _error: Any) -> None:
+            got.append(result)
+            done.set()
+
+        self._on_main(lambda: self.view.evaluateJavaScript_completionHandler_(script, answer))
+        done.wait(10)
+        return got[0] if got else None
+
+    def close(self) -> None:
+        def remove() -> None:
+            self.view.stopLoading()
+            self.view.removeFromSuperview()
+            self.view = None
+
+        if self.view is not None:
+            self._on_main(remove)
 
 
 def every_song(playlist: str, most: int, tell: Callable[[int, int], None] = lambda done, of: None) -> list[dict[str, str]]:
@@ -62,15 +138,15 @@ def every_song(playlist: str, most: int, tell: Callable[[int, int], None] = lamb
     if not webview.windows:
         return []
     main = webview.windows[0]
-    window: Any = webview.create_window("Reading the playlist", PAGE + playlist, width=1100, height=1000, focus=False, **out_of_the_way())
+    page = Behind(PAGE + playlist) if sys.platform == "darwin" else InWindow(PAGE + playlist)
     songs: dict[int, dict[str, str]] = {}
     began = moved = time.time()
-    last, shown = -1, False
+    last = -1
     try:
         while not main.events.closed.is_set():
             time.sleep(0.2)
             try:
-                got = json.loads(window.run_js(READ) or "{}")
+                got = json.loads(page.run(READ) or "{}")
             except Exception:  # (the page isn't there yet)
                 got = {}
             for n, (name, by) in got.get("songs") or []:
@@ -84,14 +160,9 @@ def every_song(playlist: str, most: int, tell: Callable[[int, int], None] = lamb
                     tell(min(done, rows), rows)
             if rows and done >= min(rows, most):
                 break
-            if not shown and now - moved > SHOW_SECONDS + (8 if done <= 0 else 0):
-                shown, moved = True, now
-                window.move(40, 40)
-                window.show()
-                print(f"Spotify's page is shown, at {done} of {rows}: {got}"[:400], file=sys.stderr)
-            if now - moved > (STUCK_SECONDS if done > 0 else FIRST_SONGS_SECONDS):
+            if now - moved > (AWAY_SECONDS if got.get("unseen") else STUCK_SECONDS if done > 0 else FIRST_SONGS_SECONDS):
                 print(f"Spotify's page stopped at {done} of {rows} after {now - began:.0f}s", file=sys.stderr)
                 break
     finally:
-        window.destroy()
+        page.close()
     return [songs[n] for n in sorted(songs)][:most]
