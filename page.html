@@ -72,7 +72,7 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 #play:hover{transform:scale(1.03)}#play:active{transform:scale(.97)}#play:disabled{opacity:.35;transform:none;cursor:default}
 #play svg{width:44px;height:44px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 .over #play,.small #play{width:64px;height:64px}.over #play svg,.small #play svg{width:22px;height:22px}.over .playbox,.playbox.small{padding-block:0}
-.dueling .playbox{order:1}.dueling .buzzers{order:2}.dueling #idk{order:3}.dueling .lines{order:4}.dueling #inviteMore{order:5}.dueling #controls{order:6}
+.dueling .playbox{order:1}.dueling .buzzers,.dueling #board{order:2}.dueling #idk{order:3}.dueling .lines{order:4}.dueling #manage,.dueling #lobbyPeople{order:5}.dueling #inviteMore{order:5}.dueling #controls{order:6}
 #playText{font-weight:600;color:var(--go-text);font-variant-numeric:tabular-nums}
 .field{position:relative;flex:1}
 #fix{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 10px);z-index:5;width:max-content;max-width:100%;padding:12px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-align:center;overflow-wrap:anywhere;color:var(--soft)}
@@ -90,15 +90,16 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 .result>.row{grid-column:1/-1}.result .btn{flex:1}
 .verdict{color:var(--go-text);font-size:15px;font-weight:600}.verdict.no{color:var(--bad)}
 
+.again{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 /* lobby and results */
-#card[data-at=lobby]>:not(.what,#setup,.party,#setupDuel,#lobbyPeople,#roundsBox,#begin,#micOn,.msg),#card[data-at=end]>:not(.what,#finish,.msg,.party),#card[data-at=play]>:is(#setup,#setupDuel,#lobbyPeople,#roundsBox,#begin,#finish,#partyOpen),#card[data-at=play] :is(#partyHost,#partyOpen),#card[data-at=end] :is(#partyHost,#partyOpen){display:none!important}
+#card[data-at=lobby]>:not(.what,#setup,.party,#setupDuel,#lobbyPeople,#roundsBox,#begin,.msg),#card[data-at=end]>:not(.what,#finish,.msg,.party),#card[data-at=play]:not(.managing)>#lobbyPeople,#card[data-at=play]>:is(#setup,#setupDuel,#roundsBox,#begin,#finish,#partyOpen),#card[data-at=play] :is(#partyHost,#partyOpen),#card[data-at=end] :is(#partyHost,#partyOpen){display:none!important}
 #count{text-align:center;font-weight:800;font-size:20px}#count:empty{display:none}
 #setup .soft,#finish .soft{margin-top:6px}
 .big{min-height:60px;font-size:19px}
-#roundsBox{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#roundsBox>span{font-weight:600;font-size:18px;margin-right:auto}#roundsBox input{width:84px;text-align:center;font-size:19px;font-weight:800}#roundsBox .btn{min-width:50px;padding:0;font-size:22px}#roundsBox p{flex-basis:100%;color:var(--soft);font-size:15px}
+.rounds{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.rounds>span{font-weight:600;font-size:18px;margin-right:auto}.rounds input{width:84px;text-align:center;font-size:19px;font-weight:800}.rounds .btn{min-width:50px;padding:0;font-size:22px}.rounds p{flex-basis:100%;color:var(--soft);font-size:15px}
 #roundsBox.told>:not(p){display:none}#endNote:empty{display:none}
 #finish{display:grid;gap:18px}#finish>p{margin-top:-12px}
-#ranking{list-style:none;margin:0;padding:0;display:grid;gap:8px}#ranking li{display:flex;gap:14px;align-items:center;min-height:56px;padding:0 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}#ranking b{flex:1;overflow-wrap:anywhere}#ranking .best{border-color:var(--go-text);color:var(--go-text)}
+.ranking{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ranking li{display:flex;gap:14px;align-items:center;min-height:56px;padding:0 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.ranking b{flex:1;overflow-wrap:anywhere}.ranking .best{border-color:var(--go-text);color:var(--go-text)}.ranking em{font-style:normal;font-weight:800;color:var(--go-text)}.boardTitle{font-size:18px;margin:0 0 10px}#board .boardTitle{margin-top:4px}
 #inviteMore{justify-self:center}
 
 /* duel */
@@ -116,11 +117,11 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 .buzz b{font-size:28px;font-variant-numeric:tabular-nums}
 .buzz.on{border-color:var(--me);box-shadow:inset 0 0 0 1px var(--me)}
 .buzz.out .who{opacity:.4;text-decoration:line-through}
-#idk,#micOn{justify-self:center}
+#idk,#manage{justify-self:center}
 #buzzer{justify-self:center;width:168px;height:168px;border:0;border-radius:50%;background:var(--go);color:var(--on-go);font-weight:800;font-size:26px;line-height:1.15;padding:20px;cursor:pointer;touch-action:manipulation}
 #buzzer:active{transform:scale(.96)}
 #clipBox{display:flex;align-items:center;justify-content:center;gap:12px}#clip{width:76px;text-align:center}
-#saying{display:grid;justify-items:center;gap:8px;text-align:center}#heard{font-size:20px;font-weight:600;color:var(--go-text);min-height:30px}#peek{display:grid;gap:14px}#peekSong{font-size:22px;font-weight:800;overflow-wrap:anywhere}#peek .row{justify-content:center}
+#saying{display:grid;justify-items:center;gap:8px;text-align:center}#peek{display:grid;gap:14px}#peekSong{font-size:22px;font-weight:800;overflow-wrap:anywhere}#peek .row{justify-content:center}
 .buzz small{display:block;color:var(--soft);font-size:14px;line-height:1.2}
 .modes.two{grid-template-columns:1fr 1fr}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.tick input{width:20px;height:20px;margin:0;accent-color:var(--go-text)}
@@ -134,9 +135,9 @@ input[type=range]{width:96px;accent-color:var(--go-text)}
 .opts select{min-height:36px;font-size:16px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
 select option{background:light-dark(#fff,#161b17)}
 #controls{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
-#partyOpen{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:10px 20px;border:2px solid var(--go-text);border-radius:16px;background:none;color:var(--go-text);font-weight:800;font-size:18px;line-height:1.3;text-align:left;cursor:pointer}#partyOpen:hover{background:var(--panel)}#partyOpen svg{width:28px;height:28px}#partyOpen small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
+#partyOpen{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:10px 14px 10px 20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font-weight:800;font-size:18px;line-height:1.3;text-align:left;cursor:pointer}#partyOpen:hover{border-color:var(--soft)}#partyOpen svg{width:28px;height:28px}#partyOpen>span{flex:1}#partyOpen small{display:block;font-size:15px;font-weight:400;color:var(--soft)}#partyOpen em{font-style:normal;font-size:16px;padding:9px 16px;border:1px solid var(--soft);border-radius:12px;white-space:nowrap}
 #partyOn{display:grid;gap:12px;padding:16px;border:2px solid var(--go-text);border-radius:16px;font-size:15px}#partyOn b{color:var(--go-text);font-size:18px}.party p{overflow-wrap:anywhere}.party label input,#hostNameBox input{margin-top:4px}#partyHost,#invite{display:grid;gap:12px;text-align:left}#partyHost .link{justify-self:start}
-.people{display:flex;flex-wrap:wrap;gap:8px}.person{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);font-weight:600;overflow-wrap:anywhere}.person.you{border-color:var(--soft)}.person small{color:var(--soft);font-weight:400}
+.people{display:flex;flex-wrap:wrap;gap:8px}.person{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);font-weight:600;overflow-wrap:anywhere}.person.you{border-color:var(--soft)}.person.may{padding-right:4px}.oust{min-width:32px;height:30px;padding:0 8px;border:0;border-radius:15px;background:none;color:var(--soft);font:inherit;font-size:20px;line-height:1;cursor:pointer}.oust:hover{color:var(--bad)}.oust.sure{font-size:15px;font-weight:800;background:var(--bad);color:var(--bg)}.person small{color:var(--soft);font-weight:400}
 .person i,.buzz small i{font-style:normal;font-size:13px;font-weight:800;line-height:1;padding:4px 7px;border-radius:7px;background:var(--go);color:var(--on-go)}.buzz small i{display:inline-block;margin:3px 8px 0 0}
 
 /* choosing */
@@ -184,7 +185,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <p class="soft" id="setupNote"></p>
     </div>
     <div class="party" id="party" hidden>
-      <button type="button" id="partyOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M18.500 8v6M15.500 11h6"/></svg><span>Play co-op<small>Send a link. They hear every clip with you.</small></span></button>
+      <button type="button" id="partyOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M18.500 8v6M15.500 11h6"/></svg><span>Play with friends<small>Co-op: they hear every clip with you.</small></span><em>Get a link</em></button>
       <div id="partyOn" hidden>
         <b id="partyTitle">Your co-op lobby</b>
         <div class="people" id="partyWho" role="status"></div>
@@ -203,7 +204,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       </div>
     </div>
     <div class="people" id="lobbyPeople"></div>
-    <div id="roundsBox">
+    <div class="rounds" id="roundsBox">
       <span>Rounds</span>
       <button type="button" class="btn" id="fewer" aria-label="One round fewer">−</button>
       <input type="text" id="rounds" inputmode="numeric" autocomplete="off" aria-label="Number of rounds">
@@ -214,7 +215,8 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
     <button type="button" class="btn main big" id="begin">Start game</button>
     <div id="finish">
       <h1 id="endTitle"></h1><p class="soft" id="endNote"></p>
-      <ol id="ranking"></ol>
+      <h2 class="boardTitle">Leaderboard</h2>
+      <ol class="ranking" id="ranking"></ol>
       <button type="button" class="btn main big" id="again">Play again</button>
     </div>
     <p id="count"></p>
@@ -227,10 +229,8 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <p id="nowBig" role="status"></p><p id="nowSmall"></p><i id="nowBar"></i>
     </div>
     <label id="clipBox" hidden>Play <input type="text" id="clip" inputmode="decimal" autocomplete="off"> seconds of this song</label>
-    <button type="button" class="btn" id="micOn" hidden>Turn on your microphone</button>
     <button type="button" id="buzzer" hidden>Buzz</button>
     <div id="saying" hidden>
-      <p id="heard" role="status"></p>
       <button type="button" class="btn main" id="check">Show me the answer</button>
       <div id="peek"><p id="peekSong"></p><div class="row"><button type="button" class="btn main" id="hadIt">I was right</button><button type="button" class="btn" id="notIt">I was wrong</button></div></div>
       <button type="button" class="link" id="sayPass">Pass</button>
@@ -253,8 +253,10 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <div><p class="verdict" id="rVerdict"></p><h2 id="rTitle"></h2><p class="soft" id="rArtist"></p></div>
       <div class="row"><button type="button" class="btn main" id="next">Next round</button><button type="button" class="btn" id="endGame">End game</button><button type="button" class="btn" id="challenge" hidden>Copy challenge link</button></div>
     </div>
+    <div id="board" hidden><h2 class="boardTitle">Leaderboard</h2><ol class="ranking" id="boardList"></ol></div>
     <p class="msg" id="msg" role="status"></p>
     <ol class="lines" id="lines" aria-label="Your guesses"></ol>
+    <button type="button" class="link" id="manage" hidden>Remove a player</button>
     <button type="button" class="link" id="inviteMore">Copy invite link</button>
     <div id="controls">
       <div class="opts">
@@ -276,7 +278,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <p id="works"></p>
     </form>
     <p class="msg" id="findMsg" role="status"></p>
-    <p class="soft" id="howSolo">You hear 0.1 seconds of a song and guess it. Each wrong guess or skip plays a longer clip, up to 15 seconds.</p>
+    <p class="soft" id="howSolo">You hear 0.1 seconds of a song and guess it. Each wrong guess or skip plays a longer clip, up to 10 seconds.</p>
     <div class="players" id="players" hidden>
       <label id="nameBox">Your name <input type="text" id="name0" maxlength="14" placeholder="Host" autocomplete="off" spellcheck="false"></label>
       <div class="modes two" role="radiogroup" aria-label="Where everyone is">
@@ -286,17 +288,17 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
       <p id="howPlace"></p>
       <div class="modes two" role="radiogroup" aria-label="Kind of duel">
         <label><input type="radio" name="style" value="buzz"><span>Buzzer</span></label>
-        <label><input type="radio" name="style" value="turns"><span>Everyone guesses</span></label>
+        <label><input type="radio" name="style" value="turns"><span>Timed clips</span></label>
       </div>
       <p id="howStyle"></p>
-      <div class="modes two" role="radiogroup" aria-label="How to answer">
+      <div class="modes two" id="answerBox" role="radiogroup" aria-label="How to answer">
         <label><input type="radio" name="answer" value="type"><span>Type the song</span></label>
         <label><input type="radio" name="answer" value="say"><span>Say the song</span></label>
       </div>
-      <p id="howSay">Your browser listens and checks it. Where it can’t, and in the app, you look at the answer and say if you had it.</p>
+      <p id="howSay">For when you’re together or on a call. Say it out loud before the time runs out, then see the answer and mark yourself right or wrong.</p>
       <div class="numbers">
         <label id="clip0Box">Song length (seconds) <input type="text" id="clip0" inputmode="decimal" autocomplete="off"></label>
-        <label><span id="secsLabel">Time to answer (seconds)</span> <input type="text" id="secs" inputmode="numeric" autocomplete="off"></label>
+        <label><span id="secsLabel">Time to answer (seconds)</span> <span class="row"><input type="text" id="secs" inputmode="numeric" autocomplete="off"><button type="button" class="btn" id="noLimit" aria-label="No time limit" title="No time limit">∞</button></span></label>
       </div>
       <label class="tick"><input type="checkbox" id="joinIn"> I’m playing too, not just hosting</label>
     </div>
@@ -320,7 +322,7 @@ try { const s = window.WAVEZ ? WAVEZ.saved : JSON.parse(localStorage.getItem('wa
 'use strict';
 {
 const $ = id => document.getElementById(id);
-const STAGES = [0.1, 0.5, 1, 2, 8, 15];
+const STAGES = [0.1, 0.5, 1, 5, 10], LONGEST = STAGES.at(-1);
 const NOREACH = window.WAVEZ ? 'Can’t reach Deezer. Check your internet connection, then try again.' : 'This page can’t reach Deezer. A preview window or an ad blocker can stop it. The desktop app doesn’t have this problem.';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // A whole number under n, every one exactly as likely: from the computer's own source of randomness, and drawn again when it
@@ -338,8 +340,9 @@ const APP = window.WAVEZ || null;   // {saved}
 const bridge = APP && new Promise(ok => { if (window.pywebview?.api?.deezer) ok(window.pywebview.api); else addEventListener('pywebviewready', () => ok(window.pywebview.api)); });
 
 /* ---------- saved on this device ---------- */
-let saved = {vol: 0.8, streak: 0, best: 0, recent: [], heard: {}, mode: 'solo', name: '', rounds: 10, duel: {place: 'local', style: 'buzz', say: false, watch: false, clip: 10, secs: 5, think: 20}};
+let saved = {vol: 0.8, streak: 0, best: 0, recent: [], heard: {}, mode: 'solo', name: '', rounds: 10, duel: {place: 'local', style: 'buzz', say: false, watch: false, clip: 10, secs: 5, limit: 0}};   // (secs, limit: how long to answer after a buzz, and to guess when everyone does. 0: no limit)
 try { const kept = APP ? APP.saved : JSON.parse(localStorage.getItem('wavez') || '{}'); saved = {...saved, ...kept, duel: {...saved.duel, ...kept.duel}}; } catch {}
+saved.duel.clip = Math.min(LONGEST, saved.duel.clip);
 let saving = 0;
 const save = () => {
   if (APP) { clearTimeout(saving); saving = setTimeout(async () => (await bridge).save(JSON.stringify(saved)).catch(() => {}), 200); return; }
@@ -575,6 +578,7 @@ $('begin').onclick = () => {
   Object.assign(G, {at: 'play', no: 0, gone: new Set(), played: 0, won: 0}); if (G.duel) for (const p of G.duel.players) p.score = 0;
   tellGame(); nextRound();
 };
+$('manage').onclick = () => { $('card').classList.toggle('managing'); draw(); };
 function endGame() { stop(); G.at = 'end'; clearRound(); tellGame(); draw(); $('again').focus({preventScroll: true}); }
 $('endGame').onclick = endGame;
 $('again').onclick = () => { G.at = 'lobby'; tellGame(); draw(); };
@@ -596,17 +600,24 @@ function drawGame() {   // the lobby and the results; a round draws itself
   $('begin').hidden = away(); $('begin').disabled = !!G.duel && !enough(); $('begin').textContent = G.duel && !enough() ? 'Waiting for another player' : 'Start game';
   $('count').textContent = G.no ? `Round ${G.no}${of ? ` of ${of}` : ''}` : '';
   $('next').textContent = lastRound() ? 'See results' : 'Next round'; $('endGame').hidden = away() || lastRound(); $('inviteMore').hidden = away() || G.at !== 'play' || (!G.duel && !party); if (!$('inviteMore').textContent.startsWith('Link copied')) $('inviteMore').textContent = 'Copy invite link';
+  const crowd = !!G.duel && !away() && G.at === 'play' && net?.guests?.length > 0; if (!crowd) $('card').classList.remove('managing');
+  $('manage').hidden = !crowd; $('manage').textContent = $('card').classList.contains('managing') ? 'Done' : 'Remove a player';
   if (G.at !== 'end') return;
   $('again').hidden = away(); $('endNote').textContent = (G.duel ? `After ${plural(G.played, 'round')}.` : '') + (away() ? ` Waiting for ${host} to start another game.` : '');
-  $('ranking').hidden = !G.duel;
-  if (!G.duel) { $('endTitle').textContent = `${away() ? `${host} got` : 'You got'} ${G.won} of ${G.played}`; return; }
-  const by = G.duel.players.filter(p => !p.watch).sort((a, b) => b.score - a.score), top = by[0]?.score || 0, best = by.filter(p => p.score === top);
+  $('ranking').hidden = $('finish').querySelector('.boardTitle').hidden = !G.duel;
+  if (!G.duel) { $('endTitle').textContent = `${away() ? `${host} got` : 'You got'} ${plural(G.won, 'point')} out of ${G.played}`; return; }
+  const by = standings(), top = by[0]?.score || 0, best = by.filter(p => p.score === top);
   $('endTitle').textContent = !top ? 'Nobody scored' : best.length > 1 ? `${inWords(best.map(p => p.name))} tie` : `${best[0].name} wins`;
-  $('ranking').replaceChildren(...by.map(p => el('li', {className: top && p.score === top ? 'best' : ''}, el('span', {textContent: 1 + by.filter(x => x.score > p.score).length + '.'}), el('b', {textContent: p.name + (p === G.duel.players[seat()] ? ' (you)' : '')}), el('span', {textContent: plural(p.score, 'point')}))));
+  $('ranking').replaceChildren(...board());
+}
+const standings = () => G.duel.players.filter(p => !p.watch && !p.out).sort((a, b) => b.score - a.score);
+function board(gain = []) {   // everyone by points, those with as many sharing a place
+  const by = standings(), top = by[0]?.score || 0;
+  return by.map(p => el('li', {className: top && p.score === top ? 'best' : ''}, el('span', {textContent: 1 + by.filter(x => x.score > p.score).length + '.'}), el('b', {textContent: p.name + (p === G.duel.players[seat()] ? ' (you)' : '')}), ...(gain[G.duel.players.indexOf(p)] ? [el('em', {textContent: '+' + gain[G.duel.players.indexOf(p)]})] : []), el('span', {textContent: plural(p.score, 'point')})));
 }
 
 function clearRound() {
-  G.round = null; was = ''; $('result').hidden = true; $('guessForm').hidden = !!G.duel; emptyGuess(); rec?.drop(); say('');
+  G.round = null; was = ''; $('result').hidden = true; $('guessForm').hidden = !!G.duel; emptyGuess(); say('');
 }
 async function nextRound() {
   const g = G; stop();
@@ -682,7 +693,7 @@ function finish(won) {
   G.played++; if (won) G.won++;
   saved.streak = won ? saved.streak + 1 : 0; saved.best = Math.max(saved.best, saved.streak); save();
   tellAll({k: 'over', ...stepOf(r), won, title: r.song.title, artist: r.song.artist || r.track.artist?.name || '', art: r.track.album?.cover_medium || '', link: r.track.link || '', streak: saved.streak, best: saved.best, played: G.played, wins: G.won});
-  reveal(won ? `Got it in ${secondsOf(STAGES[r.stage])}` : 'Missed this one', won);
+  reveal(won ? `+1 point. Got it in ${secondsOf(STAGES[r.stage])}` : 'Missed this one', won);
 }
 let revealed = 0;
 function reveal(verdict, won) {
@@ -707,7 +718,7 @@ function numberBox(id, least, most, set) {
 
 /* ---------- duels: on one computer (two players) or online (up to eight) ----------
    Buzzer: a stretch of the song plays, the length chosen before each round. The first to buzz stops it and has a few seconds; a miss locks
-   them out until everyone else has had a go, and the song carries on from there. Everyone guesses: 0.1s, 0.5s and so on, a guess
+   them out until everyone else has had a go, and the song carries on from there. Timed clips: 0.1s, 0.5s and so on, a guess
    each after every clip; whoever has it at the shortest clip gets the point.
    Online, the computers talk directly (WebRTC, by PeerJS). The host's runs the game and tells the others where it is (share); theirs
    say when they buzzed and what they guessed. Clips start by the host's clock on all of them, and a buzz counts by when it was
@@ -726,20 +737,20 @@ const linked = () => !!net && (away() ? !!net.conn?.open && !net.gone : net.gues
 const tellPeer = m => { if (net?.conn?.open) net.conn.send(m); };
 const tellGuests = m => { for (const g of net?.guests || []) if (g.conn.open) g.conn.send(m); };
 const hostClock = () => performance.now() + (away() ? net.offset : 0);
-const freshDuel = phase => ({phase, who: null, out: [], in: [], sit: [], queue: [], near: [], picks: [], lines: [], won: [], pos: 0, clip: G.duel.clip, seg: 0, stage: 0, due: 0, span: 0, note: '', check: false});
+const freshDuel = phase => ({phase, who: null, out: [], in: [], sit: [], queue: [], near: [], picks: [], gain: [], lines: [], won: [], pos: 0, clip: G.duel.clip, seg: 0, stage: 0, due: 0, span: 0, note: '', check: false});
 const inRound = () => G.duel.players.map((p, i) => i).filter(i => G.duel.players[i].here && !G.duel.players[i].watch && !G.round.d.sit[i]);
 const nameOf = i => G.duel.players[i]?.name || 'Someone';
 const inWords = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
-const seats = () => G.duel.players.map(({name, score, here, watch}) => ({name, score, here, watch: !!watch}));
+const seats = () => G.duel.players.map(({name, score, here, watch, out}) => ({name, score, here, watch: !!watch, out: !!out}));
 
 // --- where the round is: set by the host, shown everywhere
-const snapshot = () => { const {phase, who, out, in: went, sit, queue, lines, clip, stage, due, span, note, seg, check} = G.round.d; return {k: 'd', n: G.n, phase, who, out, in: went, sit, queue, lines, clip, stage, due, span, note, seg, check}; };
+const snapshot = () => { const {phase, who, out, in: went, sit, queue, lines, clip, stage, due, span, note, seg, check, gain, pos} = G.round.d; return {k: 'd', n: G.n, phase, who, out, in: went, sit, queue, lines, clip, stage, due, span, note, seg, check, gain: toGain(gain), pos}; };
 function share() { tellGuests(snapshot()); entered(); }
 const linkLost = () => !linked();
 function setPhase(phase, secs = 0) { const d = G.round.d; d.phase = phase; d.span = secs; d.due = secs ? performance.now() + secs * 1000 : 0; share(); }
-// how this screen answers: 'type', 'mic' (the browser hears it) or 'check' (you say it, then look and own up)
-const way = () => !G.duel.say ? 'type' : hears ? 'mic' : turns() ? 'type' : 'check';
-const myTurn = d => !!d && ((d.phase === 'answer' && d.who === seat() && !d.sent) || (d.phase === 'guess' && !d.in[seat()] && !d.sit[seat()]));
+// how this screen answers: 'type', or 'check' (you say it out loud to the others, then look at the answer and own up)
+const way = () => G.duel.say && !turns() ? 'check' : 'type';
+const myTurn = d => !!d && ((d.phase === 'answer' && d.who === seat() && !d.sent) || (d.phase === 'guess' && !d.sent && !d.in[seat()] && !d.gain[seat()] && !d.sit[seat()]));
 let was = '';
 function entered() {   // the first moment of a phase, on each screen
   const d = duel(), now = [G.n, d.phase, d.who, d.seg, d.stage].join();
@@ -748,7 +759,6 @@ function entered() {   // the first moment of a phase, on each screen
     if (['answer', 'load', 'ready'].includes(d.phase)) stop();
     if (['answer', 'guess'].includes(d.phase)) { d.at = performance.now(); d.sent = d.flushed = false; if (d.phase !== 'answer' || !d.check) d.peek = null; emptyGuess(); draw(); if (!$('guessForm').hidden) $('guess').focus({preventScroll: true}); }
   }
-  if (myTurn(d) && way() === 'mic' && !linkLost()) { if (!rec && !d.flushed) { $('heard').textContent = ''; listen(song => { if (duel() === d && myTurn(d)) duelGuess(song); }); } } else rec?.drop();
   if (d.phase !== 'over') say(d.note);
   draw();
 }
@@ -762,32 +772,32 @@ setInterval(() => {   // the bar that runs down, and what happens when it's empt
   if (left <= 0 && myTurn(d) && !d.flushed) {   // out of time: what's there so far counts
     d.flushed = true;
     if (way() === 'type') { const text = $('guess').value.trim(); if (text) return duelGuess(fix?.song || closest(text)?.song || {title: text, artist: ''}); }
-    else if (way() === 'mic' && rec) { const mine = rec; setTimeout(() => mine.finish(), 1200); }
   }
-  if (guest() || left > (G.duel.say && !d.check ? -2.2 : (d.phase === 'guess' || (d.phase === 'answer' && d.who)) ? -.8 : 0)) return;
-  rec?.drop();   // (an answer may still be on its way)
-  if (d.phase === 'answer') missed(d.who, d.check ? 'Didn’t say if they were right' : 'Out of time');
+  if (guest() || left > ((d.phase === 'guess' || (d.phase === 'answer' && d.who)) ? -.8 : 0)) return;
+    // (an answer may still be on its way)
+  if (d.phase === 'answer' && G.duel.say && !d.check) checking(d.who);   // (said out loud by now: they look at the answer)
+  else if (d.phase === 'answer') missed(d.who, d.check ? 'Didn’t say if they were right' : 'Out of time');
   else if (d.phase === 'open') duelOver([]);
-  else if (d.phase === 'guess') { for (const i of inRound()) if (!d.in[i]) { d.in[i] = true; d.picks[i] = null; } judgeAll(); }
+  else if (d.phase === 'guess') timeUp(d);
 }, 80);
+function timeUp(d) { for (const i of pending()) d.in[i] = true; clipDone(); }
 
 // --- playing a stretch of the song, on every screen at once
-function go(from, to, lead, how) {   // how: 'first' counts down; 'again' is a replay that changes nothing else
+function go(from, to, lead, how) {   // how: 'again' is a replay that changes nothing else
   const d = G.round.d, m = {k: 'go', n: G.n, seg: how === 'again' && turns() ? d.seg : d.seg + 1, from, to, when: performance.now() + lead, how};
   tellGuests(m); begin(m);
 }
 async function begin({seg, from, to, when, how}) {
   const r = G.round, d = r.d, mine = d.run = {}, same = () => G?.round === r && r.d === d && d.run === mine;
-  stop(); Object.assign(d, {seg, from, to, when, count: 0, near: [], waiting: false});
+  stop(); Object.assign(d, {seg, from, to, when, near: [], waiting: false});
   const quiet = how === 'again' && turns();
   if (!quiet) { d.phase = 'count'; d.due = 0; document.activeElement?.blur(); draw(); }
   for (;;) {
-    const left = when - hostClock(), n = how === 'first' ? Math.ceil(left / 800) : 0;
+    const left = when - hostClock();
     if (left <= 0) break;
-    if (n !== d.count) { d.count = n; draw(); }
     await wait(Math.min(left, 20)); if (!same()) return;
   }
-  if (!quiet) { if (!turns()) d.phase = 'listen'; else if (!guest()) setPhase('guess', G.duel.think); }
+  if (!quiet) { if (!turns()) d.phase = 'listen'; else if (!guest()) setPhase('guess', G.duel.limit); }
   const tick = p => {
     if (turns()) fillBar(0, from + p * (to - from)); else if (d.phase === 'listen') $('now').style.setProperty('--p', 1 - (from + p * (to - from)) / to);
   };
@@ -798,20 +808,28 @@ async function begin({seg, from, to, when, how}) {
   document.body.classList.add('playing');
   playClip(r.audio, to - from, tick, () => {
     document.body.classList.remove('playing'); if (turns()) fillBar(0, 0);
-    if (same() && !guest() && d.phase === 'listen' && !d.near.length) { d.pos = to; setPhase('open', OPEN); }
+    if (same() && !guest() && d.phase === 'listen' && !d.near.length) { d.pos = to; setPhase('open', OPEN); } else if (G) draw();
   }, from).catch(() => { document.body.classList.remove('playing'); say('That preview stopped working.', true); });
   draw();
 }
+// everyone's to start at the same moment, so it's this far off: enough for the word to reach the slowest
+const soon = () => Math.min(1000, Math.max(200, ...net.guests.map(g => g.rtt + 120)));
 function duelPlay() {   // the host's Play button, before the song's name is out
-  const d = duel(); if (guest()) return; ctx.resume();
+  const d = duel(); ctx.resume(); if (canReplay()) return replay(); if (guest()) return;
   if (d.phase === 'ready' && enough()) {
     d.sit = G.duel.players.map((p, i) => i > 0 ? !net.guests.some(g => g.i === i && g.ready === G.n) : !!p.watch);
     if (inRound().length < 2) return;
     d.clip = G.duel.clip; d.note = '';
-    if (turns()) { tellGuests(snapshot()); go(0, STAGES[0], 2400, 'first'); }
-    else { tellGuests(snapshot()); go(0, d.clip, 2400, 'first'); }
+    if (turns()) { tellGuests(snapshot()); go(0, STAGES[0], soon(), 'on'); }
+    else { tellGuests(snapshot()); go(0, d.clip, soon(), 'on'); }
   } else if (d.phase === 'open') go(0, d.clip, 400, 'again');
-  else if (d.phase === 'guess') go(0, STAGES[d.stage], 400, 'again');
+}
+const canReplay = (i = seat()) => { const d = duel(); return !!d && (d.phase === 'guess' ? !d.sit[i] || i === 0 : d.phase === 'answer' && d.who === i && !d.check && !G.duel.secs && d.pos > 0); };
+function replay() {
+  const r = G.round, d = r.d, to = turns() ? STAGES[d.stage] : d.pos; if (!r.audio) return tellPeer({k: 'again', n: G.n});
+  stop(); document.body.classList.add('playing');
+  const done = () => { document.body.classList.remove('playing'); if (turns()) fillBar(0, 0); if (G) draw(); };
+  playClip(r.audio, to, p => { if (turns()) fillBar(0, p * to); }, done).catch(done); draw();
 }
 
 // --- buzzer
@@ -845,7 +863,7 @@ function missed(i, what) {
   if (all.every(p => d.out[p])) { d.out = []; d.queue = []; d.note += ' Everyone missed, so you can all buzz again.'; }
   else if (d.queue.length) return turnToNext(d);
   d.who = null;
-  if (d.to - d.pos > .05) { d.phase = 'count'; d.due = 0; d.count = 0; share(); go(d.pos, d.to, 450, 'on'); }
+  if (d.to - d.pos > .05) { d.phase = 'count'; d.due = 0; share(); go(d.pos, d.to, 450, 'on'); }
   else setPhase('open', OPEN);
 }
 // saying it with nothing to hear it: the player looks at the answer, and says whether they had it. Having seen it, they sit out what's
@@ -870,27 +888,30 @@ $('notIt').onclick = () => guest() ? (duel().sent = true, tellPeer({k: 'mark', n
 function turnToNext(d) { const note = d.note; turnTo(d.queue.shift()); d.note = note; share(); }
 
 // --- everyone guesses
-function guessed(i, song) {   // host, or one computer
-  const d = duel(); if (d.phase !== 'guess' || d.in[i] || d.sit[i]) return;
-  d.in[i] = true; d.picks[i] = song;
-  if (inRound().every(p => d.in[p])) return judgeAll();
+const pending = () => { const d = duel(); return inRound().filter(i => !d.gain[i] && !d.in[i]); };   // still to guess at this clip
+function guessed(i, song) {   // host
+  const d = duel(); if (d.phase !== 'guess' || !pending().includes(i)) return;
+  if (song && rightSong(song)) {   // the others are told who, and not what
+    const pts = d.gain[i] = STAGES.length - d.stage; G.duel.players[i].score += pts; d.lines.push({t: STAGES[d.stage] + 's', i, what: `got it, +${pts}`, hit: true});
+    tellGuests({k: 'players', players: seats()});
+  } else { d.in[i] = true; d.picks[i] = song || null; }
+  if (!pending().length) return clipDone();
   share();
 }
-function judgeAll() {
-  const d = duel(), all = inRound(), right = all.filter(i => d.picks[i] && rightSong(d.picks[i]));
-  stop(); d.run = null;
-  for (const i of all) d.lines.push({t: STAGES[d.stage] + 's', i, what: d.picks[i] ? bare(d.picks[i].title) : 'Passed', hit: right.includes(i)});
-  if (right.length || d.stage === STAGES.length - 1) return duelOver(right);
-  d.stage++; d.in = []; d.picks = []; d.note = 'Nobody got it, so here’s a longer clip.';
-  d.phase = 'count'; d.due = 0; d.count = 0; share(); go(0, STAGES[d.stage], 1100, 'on');
+function clipDone() {   // everyone has had their guess at this clip
+  const d = duel(), all = inRound(); stop(); d.run = null;
+  for (const i of all) if (d.in[i]) d.lines.push({t: STAGES[d.stage] + 's', i, what: d.picks[i] ? bare(d.picks[i].title) : d.picks[i] === null ? 'Passed' : 'No guess'});
+  if (all.every(i => d.gain[i]) || d.stage === STAGES.length - 1) return duelOver(all.filter(i => d.gain[i]));
+  d.stage++; d.in = []; d.picks = []; d.note = 'Here’s a longer clip.';
+  d.phase = 'count'; d.due = 0; share(); go(0, STAGES[d.stage], 1100, 'on');
 }
 
 // --- answers, and the end of a round
 function duelGuess(song) {   // null: passed
   const d = duel(), i = seat(); if (!d) return;
-  if (d.phase === 'answer' ? d.who !== i : d.phase !== 'guess' || d.in[i] || d.sit[i]) return;
+  if (d.phase === 'answer' ? d.who !== i : d.phase !== 'guess' || !myTurn(d)) return;
   emptyGuess();
-  if (guest()) { tellPeer({k: 'guess', n: G.n, seg: d.seg, i: song ? G.pool.indexOf(song) : -1, title: song?.title, artist: song?.artist}); if (d.phase === 'guess') d.in[i] = true; else d.sent = true; return draw(); }
+  if (guest()) { tellPeer({k: 'guess', n: G.n, seg: d.seg, i: song ? G.pool.indexOf(song) : -1, title: song?.title, artist: song?.artist}); d.sent = true; return draw(); }
   answered(i, song);
 }
 function answered(i, song) {
@@ -901,24 +922,28 @@ function answered(i, song) {
 }
 function duelOver(won) {
   const {song, track, d} = G.round, {players} = G.duel;
-  for (const i of won) players[i].score++;
-  tellGuests({k: 'over', n: G.n, won, last: lastRound(), players: seats(), lines: d.lines, title: song.title, artist: song.artist || track.artist?.name || '', art: track.album?.cover_medium || '', link: track.link || ''});
+  if (!turns()) for (const i of won) { d.gain[i] = 1; players[i].score++; }
+  tellGuests({k: 'over', n: G.n, won, gain: toGain(d.gain), last: lastRound(), players: seats(), lines: d.lines, title: song.title, artist: song.artist || track.artist?.name || '', art: track.album?.cover_medium || '', link: track.link || ''});
   duelShow(won, lastRound());
 }
 function duelShow(won, last) {
   const r = G.round, d = r.d;
-  Object.assign(d, {phase: 'over', won, run: null, due: 0, peek: null}); rec?.drop(); r.over = true; stop(); say(''); G.played++;
-  reveal(won.length ? `Point to ${inWords(won.map(nameOf))}` : 'Nobody got it', won.length > 0);
+  Object.assign(d, {phase: 'over', won, run: null, due: 0, peek: null}); r.over = true; stop(); say(''); G.played++;
+  reveal(!won.length ? 'Nobody got it' : won.length > 1 ? `${inWords(won.map(nameOf))} got it` : `+${plural(d.gain[won[0]] || 1, 'point')} to ${nameOf(won[0])}`, won.length > 0);
   if (guest()) say(last ? 'That was the last round.' : `Waiting for ${nameOf(0)} to start the next round.`);
 }
 
 // --- drawing it
 function smallText(d, left) {
   const i = seat(), s = `${left} second${left === 1 ? '' : 's'}`;
+  if (!d.due && d.phase === 'answer' && !d.check) return d.queue.includes(i) ? 'You’re next.' : d.who === i ? 'Take your time.' : '';
+  const worth = plural(STAGES.length - d.stage, 'point');
+  if (d.phase === 'guess' && d.gain[i]) return `+${plural(d.gain[i], 'point')}. The song stays secret until everyone’s done.`;
+  if (!d.due && d.phase === 'guess' && !d.in[i] && !d.sit[i]) return G.duel.players[i]?.watch ? '' : `Worth ${worth}. Take your time.`;
   if (d.phase === 'open') return `${s} left to buzz`;
   if (d.phase === 'answer' && d.check) return d.who === i ? 'Be honest.' : 'They said it out loud and are checking the answer.';
   if (d.phase === 'answer') return d.queue.includes(i) ? `You’re next, in ${s} at most` : d.queue.length ? `${s} left, then ${nameOf(d.queue[0])}` : `${s} left`;
-  if (d.phase === 'guess') { const slow = inRound().filter(p => !d.in[p]); return d.in[i] || d.sit[i] ? `Waiting for ${inWords(slow.map(nameOf))}` : `${s} left`; }
+  if (d.phase === 'guess') { const slow = pending(); return d.in[i] || d.sit[i] ? `Waiting for ${inWords(slow.map(nameOf))}` : `Worth ${worth}. ${s} left`; }
   return '';
 }
 function drawDuel() {
@@ -927,18 +952,18 @@ function drawDuel() {
   players.forEach((p, n) => {
     let b = $('buzz' + n);
     if (!b) { b = el('button', {type: 'button', id: 'buzz' + n, onclick: () => buzz(n)}, el('span', {className: 'id'}, el('span', {className: 'who'}), el('small')), el('b')); $('buzzers').append(b); }
-    const mine = !turns() && n === i, key = 'Space'; b.hidden = !!p.watch;
+    const mine = !turns() && n === i, key = 'Space'; b.hidden = !!p.watch || !!p.out;
     const [id, score] = b.children; id.children[0].textContent = p.name + (n === i ? ' (you)' : ''); score.textContent = p.score;
-    const state = !p.here ? 'left' : !d || d.phase === 'over' ? '' : d.sit[n] ? 'joins next round' : d.out[n] ? 'can’t buzz' : d.queue.includes(n) ? 'next' : d.phase === 'guess' && d.in[n] ? 'locked in' : '';
+    const state = !p.here ? 'left' : !d || d.phase === 'over' ? '' : d.sit[n] ? 'joins next round' : d.out[n] ? 'can’t buzz' : d.queue.includes(n) ? 'next' : d.gain[n] ? 'got it' : d.phase === 'guess' && d.in[n] ? 'guessed' : '';
     id.children[1].replaceChildren(...(n ? [] : [el('i', {textContent: 'Host'})]), state);
     b.disabled = !mine; b.className = 'buzz' + (d && (d.phase === 'answer' && d.who === n || (d.phase === 'over' && d.won.includes(n))) ? ' on' : '') + (d && d.phase !== 'over' && d.out[n] || !p.here ? ' out' : '');
     b.setAttribute('aria-label', `${p.name}, ${p.score} points.` + (mine ? ` Buzz with ${key}` : ''));
   });
+  const over = d?.phase === 'over'; $('buzzers').hidden = over; $('board').hidden = !over; if (over) $('boardList').replaceChildren(...board(d.gain));
   const mine = myTurn(d) && !alone, by = way();
   $('guessForm').hidden = !(mine && by === 'type'); $('saying').hidden = !(mine && by !== 'type');
-  $('heard').hidden = by !== 'mic'; if (by === 'mic' && !rec) $('heard').textContent = ''; $('sayPass').hidden = !!d?.check; $('check').hidden = by !== 'check' || !!d?.check; $('peek').hidden = by !== 'check' || !d?.peek;
+  $('sayPass').hidden = !!d?.check; $('check').hidden = by !== 'check' || !!d?.check; $('peek').hidden = by !== 'check' || !d?.peek;
   if (d?.peek) $('peekSong').textContent = d.peek.title + (d.peek.artist ? ', ' + d.peek.artist : '');
-  $('micOn').hidden = !(G.duel.say && hears && !micOn && !alone && ['load', 'ready'].includes(d?.phase));
   $('buzzer').hidden = !(!alone && d && canBuzz(i)); $('buzzer').textContent = d?.phase === 'answer' ? 'Buzz to be next' : 'Buzz';
   $('hostNameBox').hidden = !!players[0].watch; if (document.activeElement !== $('hostName')) $('hostName').value = saved.name;
   $('clipBox').hidden = !(!turns() && !guest() && d?.phase === 'ready' && !alone); if (document.activeElement !== $('clip')) $('clip').value = G.duel.clip;
@@ -952,17 +977,18 @@ function drawDuel() {
     return;
   }
   const outNow = d?.out[i], idle = !!players[i]?.watch;
-  $('nowBig').textContent = !d || d.phase === 'load' ? 'Loading the song' : d.phase === 'ready' ? 'Get ready' : d.sit[i] && !idle ? 'You’ll join in the next round' : d.phase === 'count' ? d.count || 'Listen'
+  $('nowBig').textContent = !d || d.phase === 'load' ? 'Loading the song' : d.phase === 'ready' ? 'Get ready' : d.sit[i] && !idle ? 'You’ll join in the next round' : d.phase === 'count' ? 'Listen'
     : ['listen', 'open'].includes(d.phase) ? (idle ? (d.phase === 'open' ? 'Anyone?' : 'Listen') : d.waiting ? 'Buzz!' : outNow ? 'You can’t buzz right now' : 'Buzz when you know it')
-    : d.phase === 'answer' ? (d.who === i ? (d.sent ? 'Checking' : by === 'mic' ? 'Say it' : by === 'check' ? (d.check ? 'Were you right?' : 'Say it out loud') : 'What is it?') : `${nameOf(d.who)} buzzed`)
-    : idle ? 'Everyone’s guessing' : d.in[i] ? 'Locked in' : by === 'mic' ? 'Say it' : 'What is it?';
-  if (d?.due && d.phase !== 'listen') $('nowSmall').textContent = smallText(d, Math.max(0, Math.ceil((d.due - hostClock()) / 1000)));
+    : d.phase === 'answer' ? (d.who === i ? (d.sent ? 'Checking' : by === 'check' ? (d.check ? 'Were you right?' : 'Say it out loud') : 'What is it?') : `${nameOf(d.who)} buzzed`)
+    : idle ? 'Everyone’s guessing' : d.gain[i] ? 'You got it!' : d.in[i] ? 'Not this time' : d.sent ? 'Checking' : 'What is it?';
+  const untimed = d && !d.due && ['guess', 'answer'].includes(d.phase);
+  if (untimed || (d?.due && d.phase !== 'listen')) $('nowSmall').textContent = smallText(d, Math.max(0, Math.ceil((d.due - hostClock()) / 1000)));
   else $('nowSmall').textContent = d?.phase === 'ready' ? (guest() ? `Waiting for ${nameOf(0)} to play the song.` : 'Press Play to start the song for everyone.')
     : d?.phase !== 'listen' ? '' : outNow ? 'You can buzz again once everyone else has tried.' : idle ? '' : touch ? '' : 'Hit Space or the button.';
 }
 $('buzzer').onclick = () => buzz(seat());
 $('copyLink').disabled = true;
-numberBox('clip', .1, 15, v => { G.duel.clip = saved.duel.clip = v; save(); });
+numberBox('clip', .1, LONGEST, v => { G.duel.clip = saved.duel.clip = v; save(); });
 
 /* ---------- online: connecting ---------- */
 const SITE = 'https://taylorweeks.github.io/wavez/';   // where a friend's link opens this page (build.yml puts it there)
@@ -985,8 +1011,9 @@ function netHost() {
     c.on('data', m => {
       if (net !== n || !m || typeof m !== 'object') return;
       if (m.k === 'join' && !g) {
+        if (turnAway(c, m)) return;
         const old = n.guests.find(x => x.token === m.token); if (old) guestLeft(old);
-        n.guests.push(g = {conn: c, token: short(m.token, 20), name: short(m.name, 14).trim() || 'Friend', ready: 0, rtt: 150, heard: performance.now()});
+        n.guests.push(g = {conn: c, token: short(m.token, 20), device: short(m.device, 20), name: short(m.name, 14).trim() || 'Friend', ready: 0, rtt: 150, heard: performance.now()});
         return guestJoined(g);
       }
       if (g && n.guests.includes(g)) hostHears(g, m);
@@ -1007,23 +1034,24 @@ function guestJoined(g) {
   }
   draw();
 }
-function restart() { stop(); G.round.d = freshDuel('load'); G.round.loadBy = performance.now() + 15000; for (const g of net.guests) { g.ready = g.failed = 0; netLoad(g); } share(); }
-function guestLeft(g) {
-  net.guests = net.guests.filter(x => x !== g); g.conn.close(); if (!G?.duel) return;
+function restart() { stop(); G.round.d.gain.forEach((pts, i) => G.duel.players[i].score -= pts || 0); G.round.d = freshDuel('load'); G.round.loadBy = performance.now() + 15000; for (const g of net.guests) { g.ready = g.failed = 0; netLoad(g); } share(); }
+function guestLeft(g, told) {
+  if (!net.guests.includes(g)) return;
+  net.guests = net.guests.filter(x => x !== g); setTimeout(() => g.conn.close(), told ? 800 : 0); if (!G?.duel) return;
   const p = G.duel.players[g.i], r = G.round; if (p) p.here = false;
   tellGuests({k: 'players', players: seats()});
   if (r && !r.over) {
     const d = r.d; d.queue = d.queue.filter(q => q !== g.i);
     if (inRound().length < 2) restart();
     else if (d.phase === 'answer' && d.who === g.i) missed(g.i, 'Left');
-    else if (d.phase === 'guess' && inRound().every(q => d.in[q])) judgeAll();
+    else if (d.phase === 'guess' && !pending().length) clipDone();
     else if (inRound().every(q => d.out[q])) { d.out = []; share(); }
   }
   draw();
 }
 function netHello(g) {   // a guest is told the duel, then the song
-  const {style, say, secs, think, place} = G.duel;
-  g.conn.send({k: 'hello', i: g.i, style, ...gameState(), say, secs, think, place, players: seats(), title: G.title, pool: G.pool.map(s => [s.title, s.artist])});
+  const {style, say, secs, limit, place} = G.duel;
+  g.conn.send({k: 'hello', i: g.i, style, ...gameState(), say, secs, limit, place, players: seats(), title: G.title, pool: G.pool.map(s => [s.title, s.artist])});
 }
 function netLoad(g) { const {track, audio} = G.round; if (!local()) giveSong(g.conn, track.id, audio); g.conn.send({k: 'load', n: G.n, id: track.id, url: track.preview, start: audio.start, silent: local(), ...gameState(), players: seats()}); }
 function allLoaded() {
@@ -1037,6 +1065,7 @@ function hostHears(g, m) {
   const d = duel(); if (!d || m.n !== G.n) return;
   if (m.k === 'ready') { g.ready = m.n; g.conn.send(snapshot()); }
   else if (m.k === 'fail') g.failed = m.n;
+  else if (m.k === 'again') { if (local() && !live && canReplay(g.i)) replay(); }
   else if (m.k === 'buzz') buzzed(g.i, m.seg, +m.at || 0);
   else if (m.k === 'check') checking(g.i);
   else if (m.k === 'mark') marked(g.i, m.had === true);
@@ -1051,11 +1080,12 @@ function netJoin(id, name, me) {
   const joinSay = (t, bad) => { tell('joinMsg', t, bad); $('joinGo').disabled = !bad; };
   if (!window.Peer) return joinSay('This page didn’t load fully. Refresh it and try again.', true);
   let token = code(12); try { token = sessionStorage.getItem('wavez-token') || token; sessionStorage.setItem('wavez-token', token); } catch {}
+  let device = code(12); try { device = localStorage.getItem('wavez-device') || device; localStorage.setItem('wavez-device', device); } catch {}
   joinSay('Connecting…');
   const n = net = {me, offset: 0, rtt: 2000, best: 1e9, heard: performance.now()}, peer = n.peer = new Peer(PEER);
   const dial = () => {
     const c = peer.connect('wavez-' + id, {reliable: true}); n.tried = performance.now();
-    c.on('open', () => { if (net !== n) return; n.conn?.close(); Object.assign(n, {conn: c, gone: false, heard: performance.now(), best: 1e9}); tellPeer({k: 'join', name, token}); ping(); setTimeout(ping, 200); setTimeout(ping, 500); draw(); });
+    c.on('open', () => { if (net !== n) return; n.conn?.close(); Object.assign(n, {conn: c, gone: false, heard: performance.now(), best: 1e9}); tellPeer({k: 'join', name, token, device}); ping(); setTimeout(ping, 200); setTimeout(ping, 500); draw(); });
     c.on('data', m => { if (net === n && c === n.conn && m && typeof m === 'object') me === 2 ? earHears(m) : guestHears(m); });
   };
   const ping = () => tellPeer({k: 'ping', t: performance.now(), rtt: n.best < 1e9 ? n.best : 100});
@@ -1084,17 +1114,19 @@ async function theSong(m) {
   if (!audio) { const t = await deezer('track/' + (+m.id || 0)).catch(() => null); audio = await loadAudio(https(t?.preview || m.url)); }
   audio.start = Math.min(+m.start || 0, audio.buf ? Math.max(0, audio.buf.duration - 5) : 15); return audio;
 }
-const toPlayers = a => (Array.isArray(a) ? a : []).slice(0, 1000).map(p => ({name: short(p?.name, 14), score: +p?.score || 0, here: !!p?.here, watch: !!p?.watch}));
+const toPlayers = a => (Array.isArray(a) ? a : []).slice(0, 1000).map(p => ({name: short(p?.name, 14), score: +p?.score || 0, here: !!p?.here, watch: !!p?.watch, out: !!p?.out}));
+const toGain = a => Array.from(Array.isArray(a) ? a.slice(0, 1000) : [], v => Math.min(STAGES.length, Math.max(0, v | 0)));
 const toSeat = v => Number.isInteger(v) && v >= 0 && v < 1000 ? v : null;
 const toLines = a => (Array.isArray(a) ? a : []).slice(-300).map(l => ({t: short(l?.t, 6), i: toSeat(l?.i), what: short(l?.what, 300), hit: !!l?.hit}));
 async function guestHears(m) {
   const now = performance.now(); net.heard = now;
   if (m.k === 'mp3') return keepSong(m);
+  if (m.k === 'out') return takenOut();
   if (m.k === 'pong') { const rtt = now - m.t; if (rtt < net.best) { net.best = net.rtt = rtt; net.offset = m.h - (m.t + now) / 2; } return; }
   if (m.k === 'wait') { stop(); if (G) { G.at = 'lobby'; clearRound(); draw(); say(`${nameOf(0)} is choosing another playlist.`); } else tell('joinMsg', `You’re in. ${short(m.name, 14)} is choosing a playlist.`); return; }
   if (m.k === 'hello') {
     stop(); net.i = toSeat(m.i) ?? 1;
-    G = {title: short(m.title, 200), n: 0, queue: [], played: 0, won: 0, duel: {style: m.style === 'turns' ? 'turns' : 'buzz', place: m.place === 'local' ? 'local' : 'online', clip: 15, say: !!m.say, secs: +m.secs || 5, think: +m.think || 20, players: toPlayers(m.players)},
+    G = {title: short(m.title, 200), n: 0, queue: [], played: 0, won: 0, duel: {style: m.style === 'turns' ? 'turns' : 'buzz', place: m.place === 'local' ? 'local' : 'online', clip: LONGEST, say: !!m.say, secs: +m.secs || 0, limit: +m.limit || 0, players: toPlayers(m.players)},
       pool: (Array.isArray(m.pool) ? m.pool : []).slice(0, 5000).map(s => ({title: short(s?.[0], 300), artist: short(s?.[1], 300)}))};
     hearGame(m); clearRound(); return show('game');
   }
@@ -1114,16 +1146,16 @@ async function guestHears(m) {
   const d = duel(); if (!d || m.n !== G.n || G.round.over) return;
   if (m.k === 'hush') return stop();
   const flags = a => Array.from(Array.isArray(a) ? a.slice(0, 1000) : [], Boolean);
-  if (m.k === 'go') begin({seg: +m.seg, from: Math.min(15, Math.max(0, +m.from || 0)), to: Math.min(15, +m.to || 0), when: +m.when || 0, how: m.how});
+  if (m.k === 'go') begin({seg: +m.seg, from: Math.min(LONGEST, Math.max(0, +m.from || 0)), to: Math.min(LONGEST, +m.to || 0), when: +m.when || 0, how: m.how});
   else if (m.k === 'd') {
     const phase = ['load', 'ready', 'count', 'listen', 'open', 'answer', 'guess'].includes(m.phase) ? m.phase : 'load', late = phase === 'listen' || phase === 'count';
     Object.assign(d, {phase: late && d.phase === 'listen' && m.seg === d.seg ? d.phase : phase, who: toSeat(m.who), out: flags(m.out), in: flags(m.in), sit: flags(m.sit), queue: (Array.isArray(m.queue) ? m.queue : []).map(toSeat), lines: toLines(m.lines),
-      clip: +m.clip || 15, stage: Math.min(STAGES.length - 1, Math.max(0, m.stage | 0)), due: +m.due || 0, span: +m.span || 1, note: short(m.note, 400), check: !!m.check, waiting: false}); if (!d.check) d.peek = null;
+      clip: +m.clip || LONGEST, stage: Math.min(STAGES.length - 1, Math.max(0, m.stage | 0)), due: +m.due || 0, span: +m.span || 1, note: short(m.note, 400), check: !!m.check, gain: toGain(m.gain), pos: Math.min(LONGEST, +m.pos || 0), waiting: false}); if (!d.check) d.peek = null;
     if (['answer', 'open'].includes(phase) || (late && m.seg !== d.seg)) d.run = phase === 'open' ? d.run : null;
     entered();
   } else if (m.k === 'peek') { d.check = true; d.peek = {title: short(m.title, 300), artist: short(m.artist, 300)}; draw(); }
   else if (m.k === 'over') {
-    G.duel.players = toPlayers(m.players); d.lines = toLines(m.lines);
+    G.duel.players = toPlayers(m.players); d.lines = toLines(m.lines); d.gain = toGain(m.gain);
     G.round.song = {title: short(m.title, 300), artist: short(m.artist, 300)}; G.round.track = {link: m.link, album: {cover_medium: m.art}};
     duelShow((Array.isArray(m.won) ? m.won : []).map(toSeat).filter(i => i !== null), !!m.last);
   }
@@ -1153,7 +1185,7 @@ function partyOpen() {
   if (!window.Peer) return say('This copy is missing the file that connects people. Use the app or the web page.', true);
   partyClose();
   const id = code(10), peer = new Peer('wavez-' + id, PEER), p = party = {peer, link: '', ears: []};
-  const gone = e => { if (!p.ears.includes(e)) return; p.ears = p.ears.filter(x => x !== e); e.conn.close(); tellPeople(); drawParty(); };
+  const gone = p.gone = (e, told) => { if (!p.ears.includes(e)) return; p.ears = p.ears.filter(x => x !== e); setTimeout(() => e.conn.close(), told ? 800 : 0); tellPeople(); drawParty(); };
   peer.on('open', () => { p.link = pageLink() + '#coop=' + id; $('partyLink').value = p.link; drawParty(); });
   peer.on('disconnected', () => setTimeout(() => { if (party === p && !peer.destroyed) peer.reconnect(); }, 2000));
   peer.on('error', e => { if (party === p && !p.link) { partyClose(); drawParty(); say('Can’t reach the service that connects people. Check your internet connection and try again.', true); } });
@@ -1163,8 +1195,9 @@ function partyOpen() {
     c.on('data', m => {
       if (party !== p || !m || typeof m !== 'object') return;
       if (m.k === 'join' && !me) {
+        if (turnAway(c, m)) return;
         const old = p.ears.find(e => e.token === m.token); if (old) gone(old);
-        p.ears.push(me = {conn: c, name: short(m.name, 14).trim() || 'Someone', token: short(m.token, 20), ready: 0, rtt: 200, heard: performance.now()});
+        p.ears.push(me = {conn: c, name: short(m.name, 14).trim() || 'Someone', token: short(m.token, 20), device: short(m.device, 20), ready: 0, rtt: 200, heard: performance.now()});
         partyHello(me); tellPeople(); return drawParty();
       }
       if (!me) return;
@@ -1188,12 +1221,29 @@ function partyLoad(e) {
 }
 const people = () => [{name: myName(), host: true}, ...listeners().map(e => ({name: e.name, late: !!G?.round && !G.round.over && e.ready !== G.n}))];
 const tellPeople = () => listeners().forEach((e, i) => { if (e.conn.open) e.conn.send({k: 'people', people: people(), you: i + 1}); });
-const drawPeople = (list, you) => list.map((p, i) => el('span', {className: 'person' + (i === you ? ' you' : '')}, p.name + (i === you ? ' (you)' : ''), ...(p.host ? [el('i', {textContent: 'Host'})] : p.late ? [el('small', {textContent: 'loading'})] : [])));
+// The host's own list has a button on everyone else to take them out: pressed once it asks, and again does it
+let ousting = null, oustTimer = 0;
+function oustButton(p) {
+  const sure = ousting === p.token;
+  return el('button', {type: 'button', className: 'oust' + (sure ? ' sure' : ''), textContent: sure ? 'Remove?' : '×', ariaLabel: sure ? `Yes, remove ${p.name}` : `Remove ${p.name}`, title: `Remove ${p.name}`, onclick: () => {
+    clearTimeout(oustTimer); if (!sure) { ousting = p.token; oustTimer = setTimeout(() => { ousting = null; if (G) draw(); }, 4000); return draw(); }
+    ousting = null; oust(p.token); }});
+}
+function oust(token) {
+  const g = (net?.me === 0 ? net.guests : []).find(x => x.token === token), e = listeners().find(x => x.token === token), who = g || e; if (!who) return;
+  barred.add(who.token); if (who.device) barred.add(who.device); if (who.conn.open) who.conn.send({k: 'out'});
+  if (g) { const p = G?.duel?.players[g.i]; if (p) p.out = true; guestLeft(g, true); } else party.gone(e, true);
+  if (G) draw();
+}
+const barred = new Set();   // who was taken out, for as long as this window is open
+function turnAway(c, m) { if (!barred.has(m.token) && !barred.has(m.device)) return false; c.send({k: 'out'}); setTimeout(() => c.close(), 800); return true; }
+function takenOut() { netClose(); stop(); show('pick'); tell('findMsg', 'The host removed you from the game.', true); }
+const drawPeople = (list, you) => list.map((p, i) => el('span', {className: 'person' + (i === you ? ' you' : '') + (p.token && !away() ? ' may' : '')}, p.name + (i === you ? ' (you)' : ''), ...(p.host ? [el('i', {textContent: 'Host'})] : p.late ? [el('small', {textContent: 'loading'})] : []), ...(p.token && !p.host && !away() ? [oustButton(p)] : [])));
 function drawParty() {
   const ear = listening(); $('party').hidden = !G || !!G.duel; $('partyOpen').hidden = !!party || ear; $('partyOn').hidden = !party && !ear; $('partyHost').hidden = ear;
   if (ear && G) { $('partyTitle').textContent = `${G.host}’s co-op lobby`; $('partyWho').replaceChildren(...drawPeople(G.people || [{name: G.host, host: true}], G.you)); $('partyNote').textContent = `${G.host} plays and guesses. You hear and see everything.`; }
   if (!party) return;
-  $('partyTitle').textContent = 'Your co-op lobby'; $('partyWho').replaceChildren(...drawPeople(people(), 0));
+  $('partyTitle').textContent = 'Your co-op lobby'; $('partyWho').replaceChildren(...drawPeople(people().map((x, i) => ({...x, token: i ? listeners()[i - 1].token : ''})), 0));
   $('partyCopy').disabled = !party.link; if (document.activeElement !== $('coopName')) $('coopName').value = saved.name;
   $('partyNote').textContent = !party.link ? 'Making your link…' : party.ears.length ? 'They hear and see everything. Only you play and guess.' : 'Nobody’s here yet. Send this link to anyone, anywhere: it opens in their browser.';
 }
@@ -1206,6 +1256,7 @@ $('partyLink').onfocus = () => $('partyLink').select();
 async function earHears(m) {   // the listener's side
   const now = performance.now(); net.heard = now;
   if (m.k === 'mp3') return keepSong(m);
+  if (m.k === 'out') return takenOut();
   if (m.k === 'pong') { const rtt = now - m.t; if (rtt < net.best) { net.best = net.rtt = rtt; net.offset = m.h - (m.t + now) / 2; } return; }
   if (m.k === 'wait') { stop(); if (G) { G.at = 'lobby'; clearRound(); draw(); say(`${short(m.name, 14)} is choosing another playlist.`); } else tell('joinMsg', `You’re in. ${short(m.name, 14)} is choosing a playlist.`); return; }
   if (m.k === 'end') { netClose(); stop(); if (G) { clearRound(); $('guessForm').hidden = true; say('Your friend ended co-op.'); } return; }
@@ -1271,9 +1322,10 @@ function drawPlay() {
   for (const id of ['play', 'skip', 'submit', 'giveUp']) $(id).disabled = !r;
   $('idk').hidden = true; $('play').hidden = listening() && !r?.over;
   if (G?.duel) {
-    const again = playing && !guest() && !on && (d.phase === 'open' || d.phase === 'guess');
+    const again = playing && !on && ((d.phase === 'open' && !guest()) || canReplay());
     $('playbox').hidden = !((r?.over && r.audio) || again || (d?.phase === 'ready' && !guest() && enough())); $('playbox').classList.toggle('small', !!again);
-    $('idk').hidden = !(playing && ['listen', 'open'].includes(d.phase) && !guest());
+    const others = playing && !guest() && enough() && (d.phase === 'guess' ? pending().length > 0 && !pending().includes(0) : d.phase === 'answer' && d.who !== 0);
+    $('idk').hidden = !(others || (playing && ['listen', 'open'].includes(d.phase) && !guest())); $('idk').textContent = others ? 'Stop waiting' : 'Skip this song';
     if (playing) $('play').disabled = !again && (d.phase !== 'ready' || !enough());
   } else { $('playbox').hidden = false; $('playbox').classList.remove('small'); }
   $('next').hidden = away();
@@ -1304,11 +1356,11 @@ function draw() {
   $('sStreak').replaceChildren('Streak ', el('b', {textContent: listening() ? G?.streak || 0 : saved.streak}));
   $('sBest').replaceChildren('Best ', el('b', {textContent: listening() ? G?.best || 0 : saved.best}));
   $('sStreak').hidden = $('sBest').hidden = !!G?.duel;
-  $('sSolved').hidden = !G?.played || !!G.duel;
-  if (G) $('sSolved').replaceChildren('Solved ', el('b', {textContent: `${G.won} of ${G.played}`}));
+  $('sSolved').hidden = !G || !!G.duel || G.at !== 'play';
+  if (G) $('sSolved').replaceChildren('Points ', el('b', {textContent: G.won}));
   if (!G) return;
-  $('bar').parentNode.hidden = false; if (!G.duel) $('buzzer').hidden = $('clipBox').hidden = $('saying').hidden = $('micOn').hidden = true; $('guess').readOnly = listening(); $('guess').placeholder = listening() ? `What ${G.host} types shows up here` : 'Song title'; $('giveUp').hidden = listening(); if (listening()) $('guessForm').hidden = !r || r.over;
-  drawParty(); $('buzzers').hidden = !G.duel; $('now').hidden = !G.duel;
+  $('bar').parentNode.hidden = false; if (!G.duel) $('buzzer').hidden = $('clipBox').hidden = $('saying').hidden = true; $('guess').readOnly = listening(); $('guess').placeholder = listening() ? `What ${G.host} types shows up here` : 'Song title'; $('giveUp').hidden = listening(); if (listening()) $('guessForm').hidden = !r || r.over;
+  drawParty(); $('board').hidden = true; $('buzzers').hidden = !G.duel; $('now').hidden = !G.duel;
   if (G.duel) { if (G.at === 'play') drawDuel(); }
   else {
     const kind = e => e.hit ? 'hit' : e.skip ? 'skip' : 'miss';
@@ -1394,43 +1446,20 @@ $('guessForm').onsubmit = async e => {
   showFix(squash(text) === squash(fix.text) ? '' : text, fix.text, by.slice(0, 3).join(' or ')); $('guess').value = fix.text; drawGuess(); mirror(); $('guess').focus();
 };
 
-/* ---------- saying it: the browser writes down what it hears, and that's corrected the same way ---------- */
-const Hearing = window.SpeechRecognition || window.webkitSpeechRecognition;
-let hears = !!Hearing && !APP, micOn = false, rec = null;   // (an app's window has no such thing)
-function listen(done) {   // done(song or null, the words), once
-  const mine = rec = new Hearing(); let words = '', ended = false, guess = null;
-  const end = () => { if (ended) return; ended = true; if (rec === mine) rec = null; try { mine.stop(); } catch {} done(guess || (words ? {title: words, artist: ''} : null), words); };
-  Object.assign(mine, {lang: navigator.language || 'en-US', interimResults: true, continuous: true, maxAlternatives: 5, finish: end, drop: () => { ended = true; if (rec === mine) rec = null; try { mine.abort(); } catch {} }});
-  mine.onresult = e => {
-    let best = null, final = false;
-    for (const res of e.results) { final = res.isFinal; for (const alt of res) { const got = heardSong(alt.transcript); if (got && (!best || got.sure > best.sure)) best = got; } }
-    words = [...e.results].map(r => r[0].transcript).join(' ').trim(); $('heard').textContent = `“${words}”`;
-    guess = best?.song || null; if (final && best) end();
-  };
-  mine.onerror = e => { if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network', 'language-not-supported'].includes(e.error)) { hears = false; if (rec === mine) mine.drop(); entered(); } };
-  mine.onend = () => { if (!ended && rec === mine) try { mine.start(); } catch { end(); } };
-  try { mine.start(); } catch { end(); }
-}
-function heardSong(text) {   // "um, is it Paper Boats?"
-  const said = norm(text).replace(/^((um+|uh+|er+|oh|ok|okay|so|is it|its|it is|thats|that is|i think|this is|the song is|maybe) )+/, '');
-  const whole = closest(said); if (whole?.sure >= .8) return whole;
-  const inside = G.pool.filter(s => key(s).length > 3 && ` ${said} `.includes(` ${key(s)} `)).sort((a, b) => key(b).length - key(a).length)[0];
-  return inside ? {song: inside, sure: .9} : whole;
-}
-$('micOn').onclick = async () => {
-  try { (await navigator.mediaDevices.getUserMedia({audio: true})).getTracks().forEach(t => t.stop()); micOn = true; } catch { hears = false; say('No microphone, so you say it out loud and then check the answer yourself.'); }
-  draw();
-};
+/* ---------- buttons and keys ---------- */
 $('play').onclick = play;
 $('skip').onclick = () => attempt({skip: true});
-$('idk').onclick = () => { if (['listen', 'open'].includes(duel()?.phase) && !guest()) duelOver([]); };
+$('idk').onclick = () => {
+  const d = duel(); if (!d || guest()) return;
+  if (['listen', 'open'].includes(d.phase)) duelOver([]); else if (d.phase === 'guess') timeUp(d); else if (d.phase === 'answer' && d.who) missed(d.who, 'Took too long');
+};
 $('giveUp').onclick = () => { const r = G?.round; if (r?.d) return attempt({skip: true}); if (r && !r.over) { r.log.push({skip: true, quit: true}); finish(false); } };
 $('next').onclick = e => {
   if (e.detail === 0 && performance.now() - revealed < 700) return;   // (a second Enter, meant for the guess, doesn't skip the answer)
   if (lastRound()) endGame(); else nextRound();
 };
 $('change').onclick = () => { if (away()) netClose(); else { tellGuests({k: 'wait', name: myName()}); tellAll({k: 'wait', name: myName()}); } show('pick'); };
-$('sayPass').onclick = () => { rec?.drop(); duelGuess(null); };
+$('sayPass').onclick = () => { duelGuess(null); };
 $('challenge').onclick = async () => {
   const r = G.round, url = `${location.origin}${location.pathname}#p=${G.link}&t=${r.song.id}`;
   const text = (r.won ? `I got this song from ${secondsOf(STAGES[r.stage])} of audio. Can you? ` : 'I couldn’t name this song. Can you? ') + url;
@@ -1463,7 +1492,16 @@ async function openLink(url) {   // the app reads other services' playlists (sou
   if (me !== busy) return;
   if (got.deezer) return openPlaylist(got.deezer);
   if (got.error) return tell('findMsg', got.error, true);
-  try { startGame({id: 'link:' + url, title: got.title, songs: got.songs}); G.note = short(got.note, 200); } catch { return tell('findMsg', 'That playlist needs at least two different songs.', true); }
+  if (got.part !== undefined) {   // never started as if it were all of it
+    const n = got.songs.length.toLocaleString(), again = (text, onclick) => el('button', {type: 'button', className: 'btn', textContent: text, onclick});
+    tell('findMsg', got.part > got.songs.length ? `Only ${n} of ${got.part.toLocaleString()} songs loaded.` : `Only the first ${n} songs loaded.`, true);
+    $('findMsg').append(el('span', {className: 'row again'}, again('Try again', () => openLink(url)), again(`Play these ${n}`, () => startLink(url, got))));
+    return;
+  }
+  startLink(url, got);
+}
+function startLink(url, got) {
+  try { startGame({id: 'link:' + url, title: got.title, songs: got.songs}); } catch { return tell('findMsg', 'That playlist needs at least two different songs.', true); }
   remember({id: 'link:' + url, title: got.title, link: url}); tell('findMsg', '');
 }
 async function openPlaylist(id, challengeId) {
@@ -1501,21 +1539,24 @@ $('works').textContent = APP ? 'Spotify, Apple Music, YouTube, SoundCloud or Dee
 /* ---------- solo or duels ---------- */
 const radios = n => [...document.querySelectorAll(`[name=${n}]`)], picked = n => radios(n).find(m => m.checked).value, pickRadio = (n, v) => radios(n).forEach(m => m.checked = m.value === v);
 pickRadio('mode', saved.mode); pickRadio('place', saved.duel.place); pickRadio('style', saved.duel.style); pickRadio('answer', saved.duel.say ? 'say' : 'type'); $('name0').value = saved.name; $('joinIn').checked = !saved.duel.watch;
-const timeKey = () => saved.duel.style === 'buzz' ? 'secs' : 'think';
+const timeKey = () => saved.duel.style === 'buzz' ? 'secs' : 'limit';
 const showMode = () => {
   const {place, style, say: aloud, watch} = saved.duel, buzzer = style === 'buzz', solo = saved.mode === 'solo';
-  $('players').hidden = solo; $('howSolo').hidden = !solo; $('howSay').hidden = !aloud; $('nameBox').hidden = watch;
+  $('players').hidden = solo; $('howSolo').hidden = !solo; $('howSay').hidden = !aloud || !buzzer; $('answerBox').hidden = !buzzer; $('nameBox').hidden = watch;
   $('howPlace').textContent = (place === 'local' ? 'Everyone’s in the same room. The music plays on this device, and phones are the buzzers.' : 'Play from anywhere. The music plays on everyone’s own device at the same moment.') + ' As many players as you like.';
-  $('howStyle').textContent = buzzer ? 'First to buzz stops the song and gets to name it. Get it wrong and you can’t buzz again until everyone else has tried.' : 'Everyone hears 0.1 seconds and guesses. If nobody’s right, a longer clip plays: 0.5, 1, 2, 8, then 15 seconds.';
+  $('howStyle').textContent = buzzer ? 'First to buzz stops the song and gets to name it. Get it wrong and you can’t buzz again until everyone else has tried.' : 'Everyone hears 0.1 seconds and types a guess. Miss it and you hear a longer one: 0.5, 1, 5, then 10 seconds. The sooner you get it, the more it’s worth: 5, 4, 3, 2 or 1 points. The song stays secret until everyone’s done.';
   $('clip0Box').hidden = !buzzer; $('secsLabel').textContent = buzzer ? 'Time to answer (seconds)' : 'Time to guess (seconds)';
-  $('clip0').value = saved.duel.clip; $('secs').value = saved.duel[timeKey()];
+  $('clip0').value = saved.duel.clip; const time = saved.duel[timeKey()]; if (document.activeElement !== $('secs') || !time) $('secs').value = time || '∞'; $('noLimit').classList.toggle('main', !time);
   if (solo) { if (net?.me === 0) netClose(); } else partyClose();
 };
 const readMode = () => { saved.mode = picked('mode'); saved.duel = {...saved.duel, place: picked('place'), style: picked('style'), say: picked('answer') === 'say', watch: !$('joinIn').checked}; showMode(); save(); };
 for (const e of [...radios('mode'), ...radios('place'), ...radios('style'), ...radios('answer'), $('joinIn')]) e.oninput = readMode;
 $('name0').oninput = () => rename($('name0').value);
-numberBox('clip0', .1, 15, v => { saved.duel.clip = v; save(); });
-numberBox('secs', 1, 60, v => { saved.duel[timeKey()] = v; save(); });
+numberBox('clip0', .1, LONGEST, v => { saved.duel.clip = v; save(); });
+const setTime = v => { saved.duel[timeKey()] = v; save(); showMode(); };
+$('secs').oninput = () => { const v = parseInt($('secs').value, 10); if (v > 60) $('secs').value = 60; if (v > 0) setTime(Math.min(60, v)); };
+$('secs').onfocus = () => $('secs').select(); $('secs').onblur = () => showMode();
+$('noLimit').onclick = e => { e.preventDefault(); setTime(saved.duel[timeKey()] ? 0 : timeKey() === 'secs' ? 5 : 20); };
 for (const id of ['name0', 'joinName', 'coopName', 'hostName']) $(id).onfocus = e => e.target.select();
 showMode();
 
@@ -1531,7 +1572,7 @@ const JOIN = /^[a-z0-9]{10}$/;
 if (JOIN.test(show.boot.get('join') || '')) showJoin(show.boot.get('join'), 1);
 else if (JOIN.test(show.boot.get('coop') || '')) showJoin(show.boot.get('coop'), 2);
 else if (/^\d+$/.test(bootId || '')) openPlaylist(bootId, bootTrack);
-window.__test?.({setRounds, startGame, closest, heardSong, party: () => party, shuffle, random, net: () => net, sameSong, bare, state: () => G});
+window.__test?.({setRounds, startGame, closest, party: () => party, shuffle, random, net: () => net, sameSong, bare, state: () => G});
 }
 </script>
 </body>

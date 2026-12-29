@@ -28,16 +28,18 @@ starts each song. Endless games repeat a song only after the whole playlist has 
 
 **Guessing.** Type the title. Wavez shows the song it takes that to be, misspelled or not, and you submit again to lock it in. No list of songs is ever shown.
 
-**Co-op.** In a solo game, *Play co-op* makes a link. Whoever opens it sees who's there and everything you do, typing included,
-and hears each clip at the same moment. Only you can play and guess.
+**Co-op.** In a solo game, *Play with friends* makes a link. Whoever opens it sees who's there and everything you do, typing included,
+and hears each clip at the same moment. Only you can play and guess. A song you get is a point.
 
-**Duels.** Both kinds make a link for as many players as you like. Most points after the last round wins.
+**Duels.** Both kinds make a link for as many players as you like. The leaderboard shows after every round, and the most points win.
+The host can remove a player.
 
 - *Local*: the music plays only on the host's device, and everyone else's phone is a buzzer. *Online*: it plays on everyone's.
-- *Buzzer*: you set how much of the song plays (0.1 to 15 seconds) and how long a buzz has to answer. A miss locks you out until
-  everyone else has had a go, and the song carries on. *Everyone guesses*: 0.1 seconds, then a guess each, then 0.5, 1, 2, 8, 15.
-- *Say the song*: in browsers that can hear (Chrome, Edge, Safari), it's checked for you. Those may send the sound to Google,
-  Microsoft or Apple to write it down. Elsewhere, and in the app, you check the answer yourself.
+- *Buzzer*: you set how much of the song plays (0.1 to 10 seconds) and how long a buzz has to answer. A miss locks you out until
+  everyone else has had a go, and the song carries on. A song is a point. You type it, or say it out loud to the others, then look at
+  the answer and mark yourself. The game never listens.
+- *Timed clips*: everyone hears 0.1 seconds and types a guess, then 0.5, 1, 5 and 10 until someone's right, for 5, 4, 3, 2 or 1 points.
+- Either can have a time limit to answer, or none.
 
 Nobody you invite installs anything: links open in a browser. The computers connect directly, PeerJS's free service only
 introduces them, and the host's sends the others the song.

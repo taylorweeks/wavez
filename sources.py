@@ -173,31 +173,32 @@ def spotify(link: urllib.parse.SplitResult) -> dict[str, Any]:
     if not (at := re.search(r"/(playlist|album)/([A-Za-z0-9]{22})(?![A-Za-z0-9])", link.path)):
         raise LinkError("Paste a link to a Spotify playlist or album. Liked Songs has no link: copy them into a playlist first.")
     got = spotify_page(read(f"https://open.spotify.com/embed/{at[1]}/{at[2]}", "open.spotify.com"))
-    if at[1] == "playlist" and len(got["songs"]) in (50, 100):  # (as many as that page ever shows)
+    # That page shows 50 or 100 at most, counting any that can't be played: so with that many there may be more
+    if got.pop("listed") >= 50 and at[1] == "playlist":
         from spotify_all import every_song
 
         try:
-            songs = every_song(at[2], MOST, tell)
+            songs, missed = every_song(at[2], MOST, tell)
         except Exception as exc:
             print(f"Spotify's page: {exc!r}")
-            songs = []
-        if len(songs) >= len(got["songs"]):
+            songs, missed = [], -1
+        if len(songs) >= len(got["songs"]) or not missed:
             got["songs"] = songs
-        else:
-            got["note"] = f"Only the first {len(got['songs'])} songs of this playlist could be read. Paste the link again to retry."
+        if missed:  # (never played as if it were the whole playlist: the page asks)
+            got["part"] = max(missed, 0)
     return got
 
 
 def spotify_page(html: str) -> dict[str, Any]:
     data = re.search(r'<script[^>]*id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
-    title, songs = "", []
+    title, songs, listed = "", [], 0
     for d in _dicts(json.loads(data[1])) if data else ():
         name, by = d.get("title"), d.get("subtitle")
         if isinstance(d.get("trackList"), list):
-            title = title or str(d.get("name") or name or "")
+            title, listed = title or str(d.get("name") or name or ""), max(listed, len(d["trackList"]))
         if str(d.get("uri")).startswith("spotify:track:") and isinstance(name, str) and name and isinstance(by, str):
             songs.append({"title": name, "artist": re.sub(r"\s+", " ", by).strip()})
-    return {"title": title or "Spotify playlist", "songs": songs[:MOST]}
+    return {"title": title or "Spotify playlist", "songs": songs[:MOST], "listed": listed}
 
 
 # ---------- pages ----------
