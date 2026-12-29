@@ -40,7 +40,8 @@ node run.js duels coop                                # only some (inside tests/
 ```
 
 Screenshots from the tests land in `tests/out/`. Look at them after changing how something looks. `run.js` runs three side by side,
-each on its own port (`PEER_PORT`); a test started by itself uses 9111.
+each on its own port (`PEER_PORT`); a test started by itself uses 9111. `chaos.js` has players doing anything in any order, connections
+dropping included, and checks that no game gets stuck and all screens agree: `SEED=5 SECS=60 node chaos.js` (`COOP=1` for co-op) plays it again.
 
 ## Releasing
 
@@ -106,7 +107,8 @@ rename themselves, and can remove players.
   clip is scheduled a moment ahead (`soon()`). The host decides everything; what guests send is checked and clipped.
 - **In `page.html`**: `$.name` is the element with that id. `host()` lets people in by a link, for duels and co-op alike; `hearsBoth()` is what guests
   and listeners have in common. `norm` and `bare` remember what they've worked out (`once`), and `closest()` gives up early on songs that can't win:
-  a guess against 5,000 songs has to stay instant. `app.visit()` is the only way the app opens an address.
+  a guess against 5,000 songs has to stay instant. `app.visit()` is the only way the app opens an address; it keeps connections open.
+- **Three songs are got ready ahead** (`getAhead`), so skipping quickly never waits. Only the very next one may start the playlist over.
 - **What has played is told by a song's names as read** (`mark`), as looking an upload up can change them.
 - **Players keep their place in `G.duel.players`** for the whole game, as that index is who they are. Removed ones are marked `out`.
 - **Screens stay on during a game** (`stayAwake()`). An iPhone allows it only from a tap, so it's asked for with Join. A phone that slept reconnects

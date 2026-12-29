@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import functools
 import hashlib
+import http.cookiejar
 import json
 import os
 import plistlib
@@ -17,16 +19,17 @@ import ssl
 import subprocess
 import sys
 import threading
-import urllib.error
 import urllib.parse
-import urllib.request
 import webbrowser
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import certifi
 import webview
+
+if TYPE_CHECKING:
+    import requests
 
 APP = "Wavez"
 MAC_ID = "com.taylorweeks.wavez"  # (build.yml: --osx-bundle-identifier)
@@ -64,22 +67,48 @@ TLS = ssl.create_default_context()  # the computer's own certificates, and certi
 TLS.load_verify_locations(certifi.where())
 
 
-class _Stay(urllib.request.HTTPRedirectHandler):
-    """A redirect is followed only where it's allowed."""
+@functools.cache
+def _web() -> requests.Session:
+    """One for all requests: connections are kept open for the next. No cookies, and none of the computer's saved logins."""
+    import requests
+    from requests.adapters import HTTPAdapter, Retry
 
-    def __init__(self, allowed: Callable[[str], bool]) -> None:
-        self.allowed = allowed
+    class Trusting(HTTPAdapter):
+        def init_poolmanager(self, *args: Any, **kwargs: Any) -> None:
+            super().init_poolmanager(*args, ssl_context=TLS, **kwargs)
 
-    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
-        if not self.allowed(newurl):
-            raise urllib.error.URLError("redirected elsewhere")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        def proxy_manager_for(self, *args: Any, **kwargs: Any) -> Any:
+            return super().proxy_manager_for(*args, ssl_context=TLS, **kwargs)
+
+    web = requests.Session()
+    web.auth = lambda asked: asked
+    web.cookies.set_policy(http.cookiejar.DefaultCookiePolicy(allowed_domains=[]))
+    web.mount("https://", Trusting(max_retries=Retry(connect=1, read=1, redirect=0, status=0)))
+    return web
 
 
-def visit(url: str, allowed: Callable[[str], bool], agent: str = f"{APP}/1.0", timeout: float = 20) -> Any:
-    """Opens an address; `allowed` says where else it may lead."""
-    asked = urllib.request.Request(url, headers={"User-Agent": agent, "Accept-Language": "en"})
-    return urllib.request.build_opener(urllib.request.HTTPSHandler(context=TLS), _Stay(allowed)).open(asked, timeout=timeout)
+def visit(url: str, allowed: Callable[[str], bool], agent: str = f"{APP}/1.0", timeout: float = 20) -> requests.Response:
+    """Opens an address; `allowed` says where else it may lead. To be closed after (with)."""
+    for _ in range(10):
+        got = _web().get(url, headers={"User-Agent": agent, "Accept-Language": "en"}, timeout=timeout, stream=True, allow_redirects=False)
+        if not got.is_redirect:
+            got.raise_for_status()
+            return got
+        got.close()
+        url = urllib.parse.urljoin(url, got.headers["location"])
+        if not allowed(url):
+            raise OSError("redirected elsewhere")
+    raise OSError("redirected in circles")
+
+
+def body(got: requests.Response, most: int) -> bytes:
+    """All of an answer, as long as it's no more than that."""
+    read = bytearray()
+    for piece in got.iter_content(1 << 16):
+        read += piece
+        if len(read) > most:
+            raise OSError("too large")
+    return bytes(read)
 
 
 # ---------- Deezer ----------
@@ -96,10 +125,7 @@ def is_deezer_audio(url: str) -> bool:
 
 def fetch(url: str, most: int) -> bytes:
     with visit(url, lambda to: is_deezer_audio(to) or to.startswith("https://api.deezer.com/"), timeout=15) as got:
-        body = got.read(most + 1)
-    if len(body) > most:
-        raise OSError("too large")
-    return body
+        return body(got, most)
 
 
 # What the page can call (window.pywebview.api): only deezer, preview, read_link, restart and save.

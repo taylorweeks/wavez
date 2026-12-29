@@ -15,14 +15,10 @@
 <script src="peerjs.min.js" defer></script>
 <!--/app-->
 <style>
-:root{
-  color-scheme:dark;
-  --bg:light-dark(#f6f9f6,#0d110e);--ink:light-dark(#0e1610,#eef4ef);--soft:light-dark(#566159,#8f9b92);
-  --panel:light-dark(#ffffff,#161b17);--line:light-dark(#d5ded6,#28312a);--seg:light-dark(#dde5de,#232924);
-  --go:#6adf7f;--on-go:#07150b;--go-text:light-dark(#13702f,#6adf7f);--go-soft:light-dark(#bdeec7,#2c5a37);
-  --two:light-dark(#7a3fd0,#b48af5);--bad:light-dark(#b3261e,#f0827c);
-}
-:root[data-theme=light]{color-scheme:light}
+:root{color-scheme:dark;--go:#6adf7f;--on-go:#07150b;
+  --bg:#0d110e;--ink:#eef4ef;--soft:#8f9b92;--panel:#161b17;--line:#28312a;--seg:#232924;--go-text:#6adf7f;--go-soft:#2c5a37;--two:#b48af5;--bad:#f0827c;--p3:#f0cf4f;--p4:#f59a54;--p5:#6cc8ee;--p6:#f58ab9;--p7:#5fd8c6}
+:root[data-theme=light]{color-scheme:light;
+  --bg:#f6f9f6;--ink:#0e1610;--soft:#566159;--panel:#ffffff;--line:#d5ded6;--seg:#dde5de;--go-text:#13702f;--go-soft:#bdeec7;--two:#7a3fd0;--bad:#b3261e;--p3:#8a5a00;--p4:#b04a00;--p5:#0a6b8f;--p6:#b02a6b;--p7:#0b7568}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 .gone{visibility:hidden}   /* out of sight, its place kept, so nothing else moves */
@@ -118,7 +114,7 @@ input::placeholder{color:var(--soft);opacity:1}
 #invite{margin-top:18px}
 .buzzers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .buzz{display:flex;align-items:center;gap:12px;min-height:76px;padding:0 18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:left;cursor:pointer;--me:var(--go-text)}
-.buzz:nth-child(8n+2){--me:var(--two)}.buzz:nth-child(8n+3){--me:light-dark(#8a5a00,#f0cf4f)}.buzz:nth-child(8n+4){--me:light-dark(#b04a00,#f59a54)}.buzz:nth-child(8n+5){--me:light-dark(#0a6b8f,#6cc8ee)}.buzz:nth-child(8n+6){--me:light-dark(#b02a6b,#f58ab9)}.buzz:nth-child(8n+7){--me:light-dark(#0b7568,#5fd8c6)}.buzz:nth-child(8n+8){--me:var(--bad)}
+.buzz:nth-child(8n+2){--me:var(--two)}.buzz:nth-child(8n+3){--me:var(--p3)}.buzz:nth-child(8n+4){--me:var(--p4)}.buzz:nth-child(8n+5){--me:var(--p5)}.buzz:nth-child(8n+6){--me:var(--p6)}.buzz:nth-child(8n+7){--me:var(--p7)}.buzz:nth-child(8n+8){--me:var(--bad)}
 .buzz:disabled{cursor:default}
 .buzz .id{flex:1}.buzz .who{display:block;font-weight:600;color:var(--me);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .buzz b{font-size:28px;font-variant-numeric:tabular-nums}
@@ -441,7 +437,7 @@ async function findTrack(song) {
 }
 
 /* ---------- audio ---------- */
-const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const ctx = new AudioContext();
 const master = ctx.createGain(); master.connect(ctx.destination);
 try { navigator.audioSession.type = 'playback'; } catch {}   // iPhone: play even with the ringer off
 let corsBlocked = false, live = null;
@@ -509,11 +505,14 @@ async function playClip(audio, secs, onTick, onDone, from = 0) {
 
 /* ---------- game ---------- */
 let rounds = 0;   // (each game's rounds are numbered apart: a late message is never taken for another game's)
-let G = null;   // {title, link, pool, queue, played, won, last, round, pending}
+let G = null;   // {title, link, pool, queue, ahead, played, gone, last, round}
 
-async function prepare(g) {
+// Finds the next song that can be played, and its sound. next: it's the very next one, so if all have played they start over;
+// otherwise null when there are no more
+async function prepare(g, next) {
   let wrapped = false;
   for (let i = 0; i < 40; i++) {
+    if (!g.queue.length && !next) return null;
     if (!g.queue.length) {   // everything has played: all of them again, in a new order that doesn't open with the last one
       // (those this game hasn't had come first, so none comes twice in a game before all of them have)
       const all = g.pool.filter(s => !s.dead), fresh = new Set(all.filter(s => !g.gone.has(s) && s !== g.last));
@@ -524,12 +523,12 @@ async function prepare(g) {
     const song = g.challenge || g.queue.pop();
     g.challenge = null;
     if (!song) break;
-    const track = await findTrack(song);
+    let track; try { track = await findTrack(song); } catch (e) { g.queue.push(song); throw e; }   // (offline: it's still to come)
     if (!track) { song.dead = true; continue; }
-    g.last = song;
     try { return {song, track, wrapped, audio: await loadAudio(track.preview)}; } catch {}
   }
-  throw new Error('none');
+  if (next) throw new Error('none');
+  return null;
 }
 // Songs already played from a playlist are kept, as short numbers, so closing the game doesn't bring them round again early:
 // nothing repeats until everything in it has played.
@@ -547,7 +546,19 @@ function heard(g, song) {
   for (const id of Object.keys(saved.heard).slice(0, -12)) delete saved.heard[id];
   save();
 }
-const queueUp = g => { g.pending = prepare(g); g.pending.catch(() => {}); };
+// Three songs are got ready ahead, so a quick skip, or one that can't be played, holds nobody up
+function getAhead(g) {
+  while (g.ahead.length < 3 && (!g.ahead.length || g.queue.length)) {
+    const p = prepare(g, !g.ahead.length), done = () => { g.ahead = g.ahead.filter(x => x !== p); }; g.ahead.push(p);
+    p.then(r => { if (!r) { done(); getAhead(g); } }, done);
+  }
+}
+async function nextSong(g) {
+  for (let again = true; ;) {
+    getAhead(g); const p = g.ahead[0];
+    try { const r = await p; if (r) { g.ahead = g.ahead.filter(x => x !== p); return r; } } catch (e) { if (!again || !(e instanceof NetError)) throw e; again = false; }   // (it may have been offline only then)
+  }
+}
 
 function startGame({id, title, link, songs, challengeId, missed}) {
   const seen = new Map();
@@ -557,7 +568,7 @@ function startGame({id, title, link, songs, challengeId, missed}) {
   stop(); busy++;
   const had = new Set(saved.heard[id]), left = pool.filter(s => !had.has(mark(s)));
   if (!left.length) delete saved.heard[id];
-  G = {id, title, link, pool, check: missed ? 'missed' : '', queue: shuffle(left.length ? left : pool), played: 0, at: 'lobby', no: 0, gone: new Set(), of: Math.min(saved.rounds, pool.length)};
+  G = {id, title, link, pool, check: missed ? 'missed' : '', queue: shuffle(left.length ? left : pool), ahead: [], played: 0, at: 'lobby', no: 0, gone: new Set(), of: Math.min(saved.rounds, pool.length)};
   if (saved.mode === 'duel') G.duel = {...saved.duel, players: [{name: myName(), score: 0, here: true, watch: saved.duel.watch}, ...(net?.guests || []).map((g, i) => (g.i = i + 1, {name: g.name, score: 0, here: true, token: g.token}))]};
   G.n = rounds += 1000;
   if (challengeId) { const c = songs.find(s => String(s.id) === challengeId); if (c) { G.challenge = pool.find(s => key(s) === key(c) && overlap(s.artist, c.artist)); G.queue = G.queue.filter(s => s !== G.challenge); } }
@@ -565,17 +576,17 @@ function startGame({id, title, link, songs, challengeId, missed}) {
   if (G.duel) netHost();
   show('game');
   if (G.duel) partyClose(); else { listeners().forEach(partyHello); tellPeople(); }
-  queueUp(G);
+  getAhead(G);
 }
 
 /* ---------- a game: a lobby, a number of rounds (0: endless), then how it went ---------- */
 const singer = ({song, track}) => song.artist || by(track);
 const named = r => ({title: r.song.title, artist: singer(r), art: r.track.album?.cover_medium || '', link: r.track.link || ''});
 const toNamed = m => ({song: toSongs([m])[0], track: {link: m.link, album: {cover_medium: m.art}}});
-const gameState = () => ({at: G.at, no: G.no, of: G.of, songs: G.pool.length, played: G.played});
+const gameState = () => ({at: G.at, no: G.no, of: G.of, songs: G.pool.length, played: G.played, over: !!G.round?.over});
 const tellGame = () => { const m = {k: 'game', ...gameState()}; if (G.duel) tellGuests({...m, players: seats()}); else tellAll(m); };
 function hearGame(m) {   // a guest or listener is told where the game is
-  Object.assign(G, {at: ['lobby', 'play', 'end'].includes(m.at) ? m.at : 'lobby', no: Math.max(0, m.no | 0), of: Math.max(0, m.of | 0), played: Math.max(0, m.played | 0)});
+  Object.assign(G, {at: ['lobby', 'play', 'end'].includes(m.at) ? m.at : 'lobby', no: Math.max(0, m.no | 0), of: Math.max(0, m.of | 0), played: Math.max(0, m.played | 0), between: !!m.over});
   if (m.k !== 'game') return;
   if (m.players && G.duel) G.duel.players = toPlayers(m.players);
   if (G.at !== 'play') { stop(); clearRound(); }
@@ -657,20 +668,21 @@ async function nextRound() {
   if (!songsLeft()) g.gone = new Set();
   g.no++; say('Loading the song…'); draw();
   try {
-    const r = await g.pending;
+    const r = await nextSong(g);
     if (G !== g) return;
+    g.last = r.song;
     if (r.wrapped && g.id) delete saved.heard[g.id];
     heard(g, r.song); g.gone.add(r.song);
     g.round = {...r, stage: 0, log: [], over: false, d: g.duel && freshDuel('load')};
     g.n = (g.n || 0) + 1; if (g.duel) loadAll(); listeners().forEach(partyLoad);
     say(r.wrapped && g.no > 1 && g.gone.size === 1 ? 'Every song has played. Starting over in a new order.' : '');
-    draw(); queueUp(g);
-    g.pending.then(x => { if (G === g) for (const c of g.duel ? (local() ? [] : net?.guests || []) : listeners()) giveSong(c.conn, x.track.id, x.audio); }, () => {});
+    draw(); getAhead(g);
+    g.ahead[0].then(x => { if (x && G === g) for (const c of g.duel ? (local() ? [] : net?.guests || []) : listeners()) giveSong(c.conn, x.track.id, x.audio); }, () => {});
     if (matchMedia('(hover:hover)').matches) $.play.focus();
   } catch (e) {
     if (G !== g) return;
     say(e instanceof NetError ? NOREACH : 'Couldn’t play any songs from this playlist. Try again, or go back and use another playlist.', true);
-    $.msg.append(' ', button('Try again', () => { queueUp(g); g.no--; nextRound(); }, 'link'));
+    $.msg.append(' ', button('Try again', () => { g.no--; nextRound(); }, 'link'));
   }
 }
 
@@ -956,7 +968,8 @@ function duelShow(won, last) {
 // --- drawing it
 function headline(d) {
   const i = seat(), idle = !!G.duel.players[i]?.watch, got = d?.gain[i];
-  if (!d || is(d, 'load')) return 'Loading the song';
+  if (!d && G.between) return 'You’re in';   // (they came while the last answer is on the others' screens)
+  if (!d || is(d, 'load', 'wait')) return 'Loading the song';
   if (is(d, 'over')) return got ? 'You got it!' : $.rVerdict.textContent;
   if (is(d, 'ready')) return 'Get ready';
   if (d.sit[i] && !idle) return 'You’ll join in the next round';
@@ -967,6 +980,7 @@ function headline(d) {
   return idle ? 'Everyone’s guessing' : got ? 'You got it!' : is(d, 'guess') && d.in[i] ? (d.pass[i] ? 'You passed' : 'Not this time') : d.sent ? 'Checking' : 'What is it?';
 }
 function detail(d) {
+  if (!d) return G.between ? `Waiting for ${nameOf(0)} to start the next round.` : '';
   const i = seat(), got = d?.gain[i], plus = got ? `+${plural(got, 'point')}. ` : '', s = d?.due && secondsOf(Math.max(0, Math.ceil((d.due - hostClock()) / 1000)));
   if (is(d, 'over')) return plus + (!guest() ? '' : d.last ? 'That was the last round.' : `Waiting for ${nameOf(0)}${got ? '.' : ' to start the next round.'}`);
   if (is(d, 'ready')) return guest() ? `Waiting for ${nameOf(0)} to play the song.` : 'Press Play to start the song for everyone.';
@@ -1364,7 +1378,7 @@ function drawPlay() {
     replay.hidden = !(again && buzzes); idk.hidden = !(others || (playing && !guest() && is(d, 'listen', 'open'))); idk.textContent = others ? 'Stop waiting' : 'Skip this song';
   }
   $.playIcon.setAttribute('d', on && !(playing && d) ? 'M4 4H16V16H4Z' : 'M5 2.500 17 10 5 17.500Z');
-  $.playText.textContent = !r || (playing && is(d, 'load')) ? 'Loading' : playing && d ? (is(d, 'ready') ? 'Play' : on || is(d, 'count') ? 'Playing' : 'Play it again')
+  $.playText.textContent = !r && ear && G.between ? `Waiting for ${G.host} to start the next round.` : !r || (playing && is(d, 'load')) ? 'Loading' : playing && d ? (is(d, 'ready') ? 'Play' : on || is(d, 'count') ? 'Playing' : 'Play it again')
     : cue ? 'Ready…' : playing ? (ear ? `${G.host} is guessing, ` : '') + STAGES[r.stage] + 's' : ear ? '' : on ? 'Stop' : 'Play the preview';
   drawGuess();
 }
@@ -1520,7 +1534,7 @@ document.addEventListener('keydown', e => {
 /* ---------- choosing a playlist ---------- */
 function remember(r) { saved.recent = [r, ...saved.recent.filter(x => x.id !== r.id)].slice(0, 5); save(); }
 function drawQuick() {
-  saved.recent = saved.recent.filter(p => !p.songs); $.quick.hidden = !saved.recent.length;
+  $.quick.hidden = !saved.recent.length;
   $.quick.replaceChildren(el('span', {textContent: 'Recent'}), ...saved.recent.map(p => el('button', {type: 'button', textContent: p.title, onclick: () => {
     busy++; starting = 0; drop(opening); sayFind('');
     if (p.links) { lists.forEach(drop); lists = []; $.find.value = ''; p.links.forEach(addList); } else $.find.value = p.link || listUrl(p.id);

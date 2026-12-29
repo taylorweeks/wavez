@@ -122,6 +122,11 @@ def self_test(out: Path, live: bool = False) -> int:
             found["link_readers"] = readers()
             found["remembers"] = remembers(app)
             if live:
+                found["deezer_ms"] = []  # (the first opens the connection, the others go on with it)
+                for _ in range(5):
+                    began = time.time()
+                    app.deezer("track/3135556", "")
+                    found["deezer_ms"].append(round((time.time() - began) * 1000))
                 for link in LINKS:
                     got = json.loads(app.read_link(link))
                     if "part" not in got and "error" not in got and json.loads(app.read_link(link, True)) != got:

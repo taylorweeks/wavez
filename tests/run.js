@@ -1,6 +1,6 @@
 // Runs every test, or those named: node run.js duels coop. A few side by side, the longest first, each with a port of its own.
 const {spawn}=require('child_process'),os=require('os');
-const all=['partial','duels','shuffle','duels-local','coop','replay','rounds','solo','kept','awake','mix','guess'],names=process.argv.length>2?process.argv.slice(2):all;
+const all=['duels','chaos','partial','shuffle','duels-local','coop','replay','rounds','solo','kept','awake','mix','guess'],names=process.argv.length>2?process.argv.slice(2):all;
 const atOnce=Math.max(1,Math.min(+process.env.AT_ONCE||3,Math.floor(os.cpus().length/1.3)));   // (more, and the tests that time the sound get slow answers)
 let bad=0,next=0;const began=Date.now();
 const one=n=>new Promise(done=>{
