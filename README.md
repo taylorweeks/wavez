@@ -2,6 +2,8 @@
 
 Guess the song from a tenth of a second, using a playlist you choose.
 
+## Download
+
 | Computer | Download |
 |---|---|
 | Windows | [Wavez.exe](../../releases/latest/download/Wavez.exe) |
@@ -51,7 +53,7 @@ introduces them, and the host's sends the others the song.
 Name the repository `wavez` (or change `SITE` in `page.html`). After the first build, go to **Settings → Pages** and choose
 the `gh-pages` branch once: that's where duel links open.
 
-## Changing it
+## Development
 
 - `page.html` is the whole game. It also works opened in a browser, where only Deezer links can start one.
 - `app.py` is the window, the requests to Deezer, and installing. It uses the web view the computer already has (Edge's on
