@@ -18,7 +18,8 @@ if WINDOWS:
     exe, base = local / "Programs" / "Wavez" / "Wavez.exe", local / "Wavez"
 else:
     exe, base = Path("/Applications/Wavez.app/Contents/MacOS/Wavez"), Path.home() / "Library/Application Support/Wavez"
-digest, asked = {"now": "0" * 64}, []
+digest: dict[str, str] = {"now": "0" * 64}
+asked: list[str] = []
 
 
 class Stand(http.server.BaseHTTPRequestHandler):

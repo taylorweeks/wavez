@@ -37,6 +37,7 @@ because its picks weren't random and its suggestions gave songs away.
 pip install -r requirements.txt && python app.py      # run the app
 cd tests && npm install && npx playwright install chromium && npm test    # everything, about a minute
 node run.js duels coop                                # only some (inside tests/)
+pip install -r tests/requirements.txt && python tests/test_app.py && ruff check && ruff format --check && mypy .    # the Python
 ```
 
 Screenshots from the tests land in `tests/out/`. Look at them after changing how something looks. `run.js` runs three side by side,
@@ -46,7 +47,8 @@ dropping included, and checks that no game gets stuck and all screens agree: `SE
 ## Releasing
 
 1. Push a branch: GitHub builds and tests both apps, and releases nothing.
-2. With a yes, fast-forward `main` to it. The release (`build-<run>.<attempt>`) and the page go out only if both systems pass.
+2. With a yes, fast-forward `main` to it. The release (`build-<run>.<attempt>`) and the page go out only if both systems pass, and `checks`:
+   everything in `tests/`, run on Linux.
 3. `[skip ci]` in the last commit's message skips the build: for documents and tests only.
 
 GitHub is often short of Macs: a job can wait for a long time, or be cancelled after 15 minutes. `gh run rerun <id> --failed` tries again. The app
@@ -107,7 +109,8 @@ rename themselves, and can remove players.
   clip is scheduled a moment ahead (`soon()`). The host decides everything; what guests send is checked and clipped.
 - **In `page.html`**: `$.name` is the element with that id. `host()` lets people in by a link, for duels and co-op alike; `hearsBoth()` is what guests
   and listeners have in common. `norm` and `bare` remember what they've worked out (`once`), and `closest()` gives up early on songs that can't win:
-  a guess against 5,000 songs has to stay instant. `app.visit()` is the only way the app opens an address; it keeps connections open.
+  a guess against 5,000 songs has to stay instant. `app.visit()` is the only way the app opens an address. (Keeping its
+  connections open was tried, and made requests to Deezer no faster.) `speed.js` holds the limits for what has to stay instant.
 - **Three songs are got ready ahead** (`getAhead`), so skipping quickly never waits. Only the very next one may start the playlist over.
 - **What has played is told by a song's names as read** (`mark`), as looking an upload up can change them.
 - **Players keep their place in `G.duel.players`** for the whole game, as that index is who they are. Removed ones are marked `out`.

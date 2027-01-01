@@ -6,11 +6,10 @@ from __future__ import annotations
 
 import json
 import re
+import urllib.error
 import urllib.parse
 from collections.abc import Callable, Iterator
 from typing import Any
-
-import requests
 
 MOST = 5000  # songs read from one link
 AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36"
@@ -208,7 +207,7 @@ def _within(url: str, host: str) -> bool:
     return at.scheme == "https" and (at.hostname == host or (at.hostname or "").endswith("." + host))
 
 
-def _open(url: str, *hosts: str) -> requests.Response:
+def _open(url: str, *hosts: str) -> Any:
     """A page, wherever it leads as long as that's still one of `hosts`'."""
     from app import visit
 
@@ -221,16 +220,14 @@ def _open(url: str, *hosts: str) -> requests.Response:
 
 
 def read(url: str, host: str) -> str:
-    from app import body
-
     with _open(url, host) as got:
-        return body(got, 30_000_000).decode("utf-8", "replace")
+        return got.read(30_000_000).decode("utf-8", "replace")
 
 
 def landing(url: str, *hosts: str) -> str:
     """Where a short link leads."""
     with _open(url, *hosts) as got:
-        return got.url
+        return got.geturl()
 
 
 def deezer_short(link: urllib.parse.SplitResult) -> dict[str, Any]:
@@ -274,8 +271,8 @@ def songs_from(url: str) -> dict[str, Any]:
         return got
     except LinkError as exc:
         return {"error": str(exc)}
-    except requests.HTTPError as exc:
-        return {"error": CLOSED if exc.response.status_code in (401, 403, 404, 410) else "That service didn’t answer. Try again in a minute."}
+    except urllib.error.HTTPError as exc:
+        return {"error": CLOSED if exc.code in (401, 403, 404, 410) else "That service didn’t answer. Try again in a minute."}
     except Exception as exc:
         print(f"Link: {exc!r}")
         text = str(exc)

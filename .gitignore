@@ -8,3 +8,5 @@ build.json
 node_modules/
 tests/out/
 tests/package-lock.json
+.mypy_cache/
+.ruff_cache/

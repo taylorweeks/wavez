@@ -42,7 +42,8 @@ The host can remove a player.
 - *Buzzer*: you set how much of the song plays (0.1 to 10 seconds) and how long a buzz has to answer. A miss locks you out until
   everyone else has had a go, and the song carries on. A song is a point. You type it, or say it out loud to the others, then look at
   the answer and mark yourself. The game never listens.
-- *Clip by clip*: everyone hears 0.1 seconds and types a guess, then 0.5, 1, 5 and 10 until someone's right, for 5, 4, 3, 2 or 1 points.
+- *Clip by clip*: everyone hears 0.1 seconds and types a guess, then 0.5, 1, 5 and 10, until everyone has it. The shorter the clip, the
+  more points: 5, 4, 3, 2 or 1.
 - Either can have a time limit to answer, or none. With none, the host can play the clip again for everyone. Only the host controls the song.
 
 Nobody you invite installs anything: links open in a browser. The computers connect directly, PeerJS's free service only
@@ -62,8 +63,9 @@ the `gh-pages` branch once: that's where duel links open.
   working, raise their versions in `requirements.txt`.
 - `updates.py` keeps the installed app current from this repository's releases; `check_update.py` checks that it does.
 - `tests/` checks the game itself in a browser: `cd tests && npm install && npx playwright install chromium && npm test`.
+  `tests/test_app.py` checks the app's own code: `pip install -r tests/requirements.txt`, then `python tests/test_app.py`.
 - `self_test.py` plays a round in the built app. Try it with `python app.py --self-test result.json`.
 
-Run it with `pip install -r requirements.txt`, then `python app.py`. A push to `main` builds and releases both downloads.
+Run it with `pip install -r requirements.txt`, then `python app.py`. A push to `main` builds and releases both downloads, once every test has passed.
 
 PeerJS is under the MIT License (`LICENSE-peerjs.txt`). The font is Rethink Sans, under the SIL Open Font License (`fonts`).

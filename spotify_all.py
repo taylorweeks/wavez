@@ -102,7 +102,8 @@ class Behind:
         import AppKit
         import WebKit
 
-        game = webview.windows[0].native.contentView()
+        window: Any = webview.windows[0].native
+        game = window.contentView()
         config = WebKit.WKWebViewConfiguration.alloc().init()
         config.setWebsiteDataStore_(WebKit.WKWebsiteDataStore.nonPersistentDataStore())
         size = AppKit.NSMakeRect(0, 0, 1100, max(300, game.frame().size.height - 80))  # (short of the title bar, which lets what's behind it show)

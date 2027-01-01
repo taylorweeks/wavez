@@ -76,7 +76,7 @@ def _open(url: str) -> Any:
 def newest() -> tuple[int, str, int, str] | None:
     """The newest release: its number, where this computer's file is, its size and its SHA-256."""
     with _open(TEST or LATEST) as got:
-        said = json.loads(app.body(got, 5_000_000))
+        said = json.loads(got.read(5_000_000))
     tag = re.fullmatch(r"build-(\d+)\.\d+", str(said.get("tag_name")))
     file = next((a for a in said.get("assets") or [] if a.get("name") == ASSET), None)
     if not tag or not file:
@@ -91,7 +91,7 @@ def newest() -> tuple[int, str, int, str] | None:
 def _fetch(url: str, dest: Path, size: int, digest: str) -> None:
     seen, count = hashlib.sha256(), 0
     with _open(url) as got, dest.open("wb") as out:
-        for piece in got.iter_content(1 << 18):
+        while piece := got.read(1 << 18):
             count += len(piece)
             if count > size:
                 break

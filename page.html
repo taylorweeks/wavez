@@ -367,7 +367,15 @@ const save = () => {
 };
 
 /* ---------- text matching ---------- */
-const once = f => { const known = new Map(); return s => { let out = known.get(s); if (out === undefined) known.set(s, out = f(s)); return out; }; };   // worked out once for each text
+// Worked out once for each text, for as long as there aren't too many of them
+const once = f => {
+  const known = new Map();
+  return s => {
+    let out = known.get(s); if (out !== undefined) return out;
+    if (known.size >= 100000) known.clear();
+    known.set(s, out = f(s)); return out;
+  };
+};
 const norm = once(s => (s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/&/g, ' and ').replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
 // "Song (feat. X) - Remastered 2011" -> "Song"
 const EXTRA = /\b(feat|ft|featuring|with|remaster(ed)?|version|edit|mix|remix|live|mono|stereo|deluxe|bonus|explicit|from|soundtrack|anniversary|single|original|acoustic|demo)\b/i;
@@ -440,7 +448,7 @@ async function findTrack(song) {
 const ctx = new AudioContext();
 const master = ctx.createGain(); master.connect(ctx.destination);
 try { navigator.audioSession.type = 'playback'; } catch {}   // iPhone: play even with the ringer off
-let corsBlocked = false, live = null;
+let live = null;
 
 // Previews often fade in. Start at the first moment that is properly audible.
 function onset(buf) {
@@ -457,13 +465,13 @@ async function loadAudio(url) {
     if (!b64) throw new Error('preview');
     return decoded(new Uint8Array(await (await fetch('data:;base64,' + b64)).arrayBuffer()));
   }
-  if (!corsBlocked) try {
-    const r = await fetch(url);
+  try {
+    const r = await fetch(url, {signal: AbortSignal.timeout?.(15000)});
     if (!r.ok) throw new Error('http ' + r.status);
     return await decoded(new Uint8Array(await r.arrayBuffer()));
-  } catch {}
+  } catch {}   // (not ours to read, or the line failed: played straight from where it is, a little less exactly)
   const a = new Audio(); a.preload = 'auto'; a.src = url;
-  await new Promise((ok, no) => { a.onloadeddata = () => { corsBlocked = true; ok(); }; a.onerror = () => no(new Error('preview')); setTimeout(ok, 5000); });
+  await new Promise((ok, no) => { a.onloadeddata = ok; a.onerror = () => no(new Error('preview')); setTimeout(ok, 5000); });
   return {tag: a, start: 1};
 }
 let cue = null;   // a clip about to start for everyone who's listening
@@ -525,7 +533,7 @@ async function prepare(g, next) {
     if (!song) break;
     let track; try { track = await findTrack(song); } catch (e) { g.queue.push(song); throw e; }   // (offline: it's still to come)
     if (!track) { song.dead = true; continue; }
-    try { return {song, track, wrapped, audio: await loadAudio(track.preview)}; } catch {}
+    try { return {song, track, wrapped, audio: await loadAudio(track.preview)}; } catch {}   // (no sound to be had: it stays unheard, and the next one's up)
   }
   if (next) throw new Error('none');
   return null;
